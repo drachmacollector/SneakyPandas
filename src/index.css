@@ -219,6 +219,19 @@
   }
 }
 
+/* the biodata sheet slides up over the last stretch of the pinned hero */
+.bd-overlap {
+  margin-top: -70svh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-overlap {
+    margin-top: 0;
+  }
+  .hero {
+    height: 100svh !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

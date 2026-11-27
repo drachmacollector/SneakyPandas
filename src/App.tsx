@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { RouterProvider, useRouter } from "./lib/router";
 import { startScroll } from "./lib/scroll";
 import { ScrollTrigger } from "./lib/gsap";
@@ -11,10 +11,6 @@ import { Founder } from "./pages/Founder";
 
 function Pages() {
   const { route, visit } = useRouter();
-
-  useLayoutEffect(() => {
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  }, []);
 
   // fonts change line breaks → re-measure every trigger once they land
   useEffect(() => {

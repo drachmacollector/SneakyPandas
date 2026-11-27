@@ -28,7 +28,7 @@ export function Biodata({ crest, mon, stats, index, rail }: { crest: string; mon
   );
 
   return (
-    <Frame ref={ref} tone="paper" index={index} railLeft={rail} className="relative z-10 border-t" bodyClassName="py-[clamp(3.5rem,9vh,6.5rem)] px-[clamp(1.25rem,4vw,4rem)]" style={{ marginTop: "-70svh" }}>
+    <Frame ref={ref} tone="paper" index={index} railLeft={rail} className="bd-overlap relative z-10 border-t" bodyClassName="py-[clamp(3.5rem,9vh,6.5rem)] px-[clamp(1.25rem,4vw,4rem)]">
       <div className="grid items-center gap-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
         <div className="flex flex-col items-center gap-6">
           <p className="bd-crest-label t-label text-shu-deep">{crest}</p>

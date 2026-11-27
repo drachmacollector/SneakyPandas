@@ -6,7 +6,7 @@ import { Ornament } from "../art/Mon";
 
 /**
  * The introduction card. Its notched frame inks itself around the text, the
- * fan ornament opens, then the statement fills word by word as you read
+ * fan ornament opens (MorphSVG), then the statement fills word by word as you read
  * down the page (scrubbed), like ink soaking into paper.
  */
 export function Statement({ head, body, index, rail, railRight }: { head: string; body: string; index: string; rail: string; railRight?: string }) {
@@ -27,7 +27,8 @@ export function Statement({ head, body, index, rail, railRight }: { head: string
             gsap.set(this.targets(), { clearProps: "strokeDasharray,strokeDashoffset" });
           },
         })
-        .from(q(".orn-fill"), { scale: 0, svgOrigin: "60 46", duration: 0.8, ease: "back.out(1.8)" }, 0.3)
+        // the folding fan opens: a closed blade morphs into the full arc
+        .from(q(".orn-fill"), { morphSVG: "M57 46 C57 24 58 4 60 4 C62 4 63 24 63 46 Z", duration: 0.9, ease: "back.out(1.4)" }, 0.3)
         .from(q(".orn-ray"), { drawSVG: "0%", duration: 0.5, stagger: 0.06 }, 0.7)
         .from(q(".st-body"), { y: 30, opacity: 0, duration: 0.9, ease: "settle" }, 0.6);
 
@@ -52,7 +53,7 @@ export function Statement({ head, body, index, rail, railRight }: { head: string
   );
 
   return (
-    <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="px-[clamp(0.75rem,3vw,3rem)] py-[clamp(2.5rem,7vh,5rem)]">
+    <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="px-[clamp(0.75rem,3vw,3rem)] pb-[clamp(2rem,6vh,4rem)] pt-0">
       <Cartouche r={22} onSized={() => setReady(true)} className="mx-auto flex max-w-[64rem] flex-col items-center px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3.5rem,11vh,8rem)] text-center">
         <Ornament className="mb-8 w-[clamp(4rem,7vw,6rem)]" />
         <h2 className="st-head t-wide text-shu" style={{ fontSize: "clamp(1.45rem, 3.4vw, 3.25rem)" }}>
