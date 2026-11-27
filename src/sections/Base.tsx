@@ -32,7 +32,7 @@ export function Base({
       gsap.fromTo(
         q(".base-field"),
         { clipPath: "inset(0 100% 0 0)" },
-        { clipPath: "inset(0 0% 0 0)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top 85%", end: "top 25%", scrub: 0.5 } },
+        { clipPath: "inset(0 0% 0 0)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top 95%", end: "top 45%", scrub: 0.5 } },
       );
       gsap.fromTo(q(".base-card"), { yPercent: 18 }, { yPercent: -6, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } });
       gsap.from(q(".base-line"), {

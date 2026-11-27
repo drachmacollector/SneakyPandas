@@ -41,15 +41,18 @@ export const Frame = forwardRef<HTMLElement, Props>(function Frame(
 function Rail({ side, index, label, red }: { side: "left" | "right"; index?: string; label?: string; red: boolean }) {
   const tone = red ? "text-paper" : "text-shu-deep";
   return (
-    <div className="rail" aria-hidden="true">
-      <div className="sticky top-0" style={{ height: "100svh", maxHeight: "100%" }}>
+    // the label box is zero-height and sticky, so the labels ride along with
+    // the viewport without ever making the section taller; the rail clips
+    // them to its own section
+    <div className="rail overflow-clip" aria-hidden="true">
+      <div className="sticky top-0 h-0">
         {index && (
-          <span className={`rail-text t-label ${tone}`} style={{ top: side === "left" ? "18%" : "18%" }}>
+          <span className={`rail-text t-label ${tone}`} style={{ top: side === "left" ? "18svh" : "18svh" }}>
             {index}
           </span>
         )}
         {label && (
-          <span className={`rail-text t-label ${tone}`} style={{ top: side === "left" ? "62%" : "62%" }}>
+          <span className={`rail-text t-label ${tone}`} style={{ top: "62svh" }}>
             {label}
           </span>
         )}

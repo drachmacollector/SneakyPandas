@@ -41,12 +41,12 @@ export function Statement({ head, body, index, rail, railRight }: { head: string
         onSplit(self) {
           return gsap.fromTo(
             self.words,
-            { opacity: 0.14 },
+            { opacity: 0.2 },
             {
               opacity: 1,
               ease: "none",
               stagger: 0.1,
-              scrollTrigger: { trigger: q(".st-head")[0], start: "top 80%", end: "bottom 45%", scrub: true },
+              scrollTrigger: { trigger: q(".st-head")[0], start: "top 88%", end: "bottom 55%", scrub: true },
             },
           );
         },

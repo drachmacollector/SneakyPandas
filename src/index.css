@@ -128,7 +128,7 @@
 .grain {
   pointer-events: none;
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 90;
   opacity: 0.13;
   mix-blend-mode: multiply;

@@ -26,7 +26,7 @@ export default function App() {
         Skip to content
       </a>
       <Nav />
-      <main id="main">
+      <main id="main" className="overflow-x-clip">
         <Home />
       </main>
       <Footer />

@@ -89,7 +89,7 @@ export function Pact({ index }: { index: string }) {
         <a href={mailto()} className="group relative grid place-items-center" data-cursor="Write" aria-label={`${p.cta} — email both founders`}>
           <span className="pact-shock pointer-events-none absolute inset-0 rounded-full border-4 border-shu opacity-0" aria-hidden="true" />
           {/* the seal is the clan crest itself, the same mark as the favicon */}
-          <span className="pact-seal grid aspect-square w-[clamp(9rem,15vw,12.5rem)] place-items-center rounded-full bg-shu transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-105">
+          <span className="pact-seal grid aspect-square w-[clamp(9rem,15vw,12.5rem)] place-items-center rounded-full bg-shu transition-[rotate,scale] duration-500 group-hover:rotate-[-8deg] group-hover:scale-105">
             <Mon kind="studio" fg="var(--color-paper)" bg="var(--color-shu)" className="w-[86%]" />
           </span>
         </a>
