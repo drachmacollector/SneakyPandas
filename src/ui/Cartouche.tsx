@@ -40,10 +40,11 @@ export function Cartouche({ children, className = "", style, r = 16, stroke = "v
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => {
-      const { width, height } = e.contentRect;
-      setSize([Math.round(width), Math.round(height)]);
-    });
+    // measure the full border box (padding included, transforms excluded):
+    // contentRect would shrink the outline and pin it to the top-left
+    const measure = () => setSize([el.offsetWidth, el.offsetHeight]);
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -62,7 +63,7 @@ export function Cartouche({ children, className = "", style, r = 16, stroke = "v
     <Tag ref={ref} className={`relative ${className}`} style={style}>
       {w > 0 && (
         <svg className="cartouche-line pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-          <path d={notchPath(w, h, r, 0.5)} fill="none" stroke={stroke} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <path d={notchPath(w, h, r, 0.5)} fill="none" stroke={stroke} strokeWidth="1" />
           {double ? (
             <path d={notchPath(w, h, Math.max(4, r - double), double)} fill="none" stroke={stroke} strokeWidth="1" />
           ) : null}

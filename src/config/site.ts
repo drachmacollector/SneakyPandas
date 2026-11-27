@@ -22,6 +22,8 @@ export type Founder = {
   role: string;
   linkedin: string;
   email: string;
+  /** personal portfolio, if any */
+  portfolio?: string;
 };
 
 export const founders: Founder[] = [
@@ -31,6 +33,7 @@ export const founders: Founder[] = [
     role: "The strategist",
     linkedin: "https://www.linkedin.com/in/nakul-bhadade/",
     email: "nakulccs@gmail.com",
+    portfolio: "https://nakul-web.netlify.app/",
   },
   {
     id: "siddhi",

@@ -17,9 +17,9 @@ export const nav = {
   work: "Work",
   contact: "Contact",
   menuCards: [
-    { route: "home" as const, name: ["Sneaky", "Pandas"], meta: "The studio", mon: "studio" as MonKind },
-    { route: "nakul" as const, name: ["Nakul", "Bhadade"], meta: "The strategist", mon: "nakul" as MonKind },
-    { route: "siddhi" as const, name: ["Siddhi", "Dhoke"], meta: "The mischief", mon: "siddhi" as MonKind },
+    { dest: "top" as const, name: ["Sneaky", "Pandas"], meta: "The studio", mon: "studio" as MonKind },
+    { dest: "nakul" as const, name: ["Nakul", "Bhadade"], meta: "The strategist", mon: "nakul" as MonKind },
+    { dest: "siddhi" as const, name: ["Siddhi", "Dhoke"], meta: "The mischief", mon: "siddhi" as MonKind },
   ],
 };
 
@@ -46,7 +46,6 @@ export const home = {
   statement: {
     rail: "Introduction",
     head: "SneakyPandas is Nakul and Siddhi — two developers who treat every website like a story worth unrolling",
-    body: "There are only two of us. That's not the fine print, that's the product. Strictly speaking, pandas don't belong in Japanese paintings. We snuck in. It's kind of our whole thing.",
   },
   territory: {
     rail: "Capital / Base",
@@ -127,10 +126,11 @@ export const home = {
     ],
   },
   masters: {
-    rail: "Explore more",
-    railRight: "The masters",
+    rail: "The masters",
+    railRight: "Nakul & Siddhi",
     kicker: "Meet the",
     word: "Masters",
+    lead: "Two pandas, two very different suits of armour. Same seal on everything we ship.",
   },
   pact: {
     rail: "Seal the pact",
@@ -169,8 +169,9 @@ export const home = {
   },
 };
 
-/* ── founders ──────────────────────────────────────────────────────────── */
-export type FounderPage = {
+/* ── the masters: both founder profiles live on the home page ──────────── */
+export type Photo = { src: string; alt: string; pos?: string };
+export type Profile = {
   id: "nakul" | "siddhi";
   panda: PandaVariant;
   mon: MonKind;
@@ -178,15 +179,19 @@ export type FounderPage = {
   lines: [string, string];
   role: string;
   crest: string;
+  armour: string;
+  head: string;
+  body: string;
   stats: Stat[];
-  statement: { head: string; body: string };
-  mask: { head: string; body: string; photo: string; pos: string; alt: string };
-  weapons: { lead: string; cards: Card[] };
-  code: { lead: string; rows: Row[] };
+  weapons: { title: string; body: string }[];
+  photo: Photo;
+  /** small cursor preview + extra shots in the strip */
+  thumb: string;
+  strip: Photo[];
 };
 
-export const founderPages: Record<"nakul" | "siddhi", FounderPage> = {
-  nakul: {
+export const profiles: Profile[] = [
+  {
     id: "nakul",
     panda: "nakul",
     mon: "nakul",
@@ -194,63 +199,29 @@ export const founderPages: Record<"nakul" | "siddhi", FounderPage> = {
     lines: ["Nakul", "Bhadade"],
     role: "The strategist",
     crest: "[ Crest of the strategist ]",
+    armour: "Armour: the general. Iron court-hat helmet, crescent crest, red lacquered plates.",
+    head: "Nakul plans like a general and codes like he's being watched by one",
+    body: "He plans the build, argues with the pixels, and usually wins. If the site holds together under pressure — deadlines, traffic, scope — that's Nakul's doing. Chairs a mean committee, too.",
     stats: [
       { label: "Position", value: "Co-founder" },
       { label: "Rank", value: "The strategist" },
-      { label: "Capital", value: "The war room" },
       { label: "On every build", value: "Plan, build, hold" },
-      { label: "Side quest", value: "Chairs a mean committee" },
       { label: "Legacy", value: "Sites that hold" },
     ],
-    statement: {
-      head: "Nakul plans like a general and codes like he's being watched by one",
-      body: "He plans the build, argues with the pixels, and usually wins. If the site holds together under pressure — deadlines, traffic, scope — that's Nakul's doing.",
-    },
-    mask: {
-      head: "The panda behind the mask",
-      body: "Under the helmet: a developer who'd rather draw the map before the march. Calm on calls, stubborn about structure, and the reason your launch date is the launch date.",
-      photo: "/people/nakul-suit.webp",
-      pos: "72% 30%",
-      alt: "Nakul Bhadade in a black suit and red tie, mid-conversation",
-    },
-    weapons: {
-      lead: "Every campaign needs someone holding the map. These are the tools he reaches for first.",
-      cards: [
-        { title: "The battle plan", body: "Scope, sequence and architecture before a single pixel moves. Every build starts as a map.", pattern: "blocks" },
-        { title: "The long siege", body: "Performance budgets, sturdy data flows and the unglamorous work that keeps a launch standing.", pattern: "gourd" },
-        { title: "The war council", body: "One calm voice on client calls. Decisions get made, written down and kept.", pattern: "eclipse" },
-      ],
-    },
-    code: {
-      lead: "The rules he builds by. Click one open.",
-      rows: [
-        {
-          year: "01",
-          title: "Draw the map first",
-          body: "Before a line of code: what are we building, for whom, and in what order. A one-page plan saves a month of rework.",
-          images: [{ src: "/people/nakul-presenting.webp", alt: "Nakul presenting at a whiteboard", pos: "50% 30%" }],
-        },
-        {
-          year: "02",
-          title: "Pressure is a spec",
-          body: "Deadlines, traffic spikes and scope creep aren't surprises; they're requirements. Plan for them on day one.",
-          images: [{ src: "/people/nakul-profile.webp", alt: "Nakul thinking, pen raised", pos: "40% 40%" }],
-        },
-        {
-          year: "03",
-          title: "Run a tight room",
-          body: "Short calls, clear notes, one decision-maker per question. The committee habit, applied to software.",
-          images: [{ src: "/people/nakul-desk.webp", alt: "Nakul at a desk with a laptop and gavel", pos: "50% 35%" }],
-        },
-        {
-          year: "04",
-          title: "Ship, then stay",
-          body: "Launch is the middle of the story. The thirty days after it are where a site earns trust.",
-        },
-      ],
-    },
+    weapons: [
+      { title: "The battle plan", body: "Scope, sequence and architecture before a single pixel moves." },
+      { title: "The long siege", body: "Performance budgets and the unglamorous work that keeps a launch standing." },
+      { title: "The war council", body: "One calm voice on client calls. Decisions get made, written down and kept." },
+    ],
+    photo: { src: "/people/nakul-suit.webp", alt: "Nakul Bhadade in a black suit and red tie, mid-conversation", pos: "72% 30%" },
+    thumb: "/people/nakul-suit.webp",
+    strip: [
+      { src: "/people/nakul-presenting.webp", alt: "Nakul presenting at a whiteboard", pos: "50% 30%" },
+      { src: "/people/nakul-profile.webp", alt: "Nakul thinking, pen raised", pos: "40% 40%" },
+      { src: "/people/nakul-desk.webp", alt: "Nakul at a desk with a laptop and gavel", pos: "50% 30%" },
+    ],
   },
-  siddhi: {
+  {
     id: "siddhi",
     panda: "siddhi",
     mon: "siddhi",
@@ -258,62 +229,25 @@ export const founderPages: Record<"nakul" | "siddhi", FounderPage> = {
     lines: ["Siddhi", "Dhoke"],
     role: "The mischief",
     crest: "[ Crest of the mischief ]",
+    armour: "Armour: the shinobi. Hood, steel brow plate, a shuriken and a blade over the shoulder.",
+    head: "Siddhi finds the detail you didn't ask for and hides it where you'll smile when you find it",
+    body: "If something on this page made you smile, assume it was Siddhi. The hover that answers back, the empty state with a joke in it, the bug caught before you ever saw it. The code reviews are less gentle.",
     stats: [
       { label: "Position", value: "Co-founder" },
       { label: "Rank", value: "The mischief" },
-      { label: "Capital", value: "The details" },
       { label: "On every build", value: "Find it, hide it, polish" },
-      { label: "Code reviews", value: "Less gentle" },
       { label: "Legacy", value: "Sites that wink" },
     ],
-    statement: {
-      head: "Siddhi finds the detail you didn't ask for and hides it where you'll smile when you find it",
-      body: "If something on this page made you smile, assume it was Siddhi. The code reviews are less gentle.",
-    },
-    mask: {
-      head: "The panda behind the mask",
-      body: "Under the headband: a developer with an eye for the thing nobody specced. The hover that answers back, the empty state with a joke in it, the bug caught before you ever saw it.",
-      photo: "/people/siddhi-portrait.webp",
-      pos: "50% 28%",
-      alt: "Siddhi Dhoke smiling under fairy lights",
-    },
-    weapons: {
-      lead: "Mischief is a discipline. These are the tricks in the sleeve.",
-      cards: [
-        { title: "The hidden detail", body: "Micro-interactions, easter eggs and the small moments that make a site feel alive.", pattern: "orbit" },
-        { title: "The sharp review", body: "Code reviews that catch the bug, the edge case and the naming crime before they ship.", pattern: "eclipse" },
-        { title: "The second look", body: "Every screen, every state, every device. Polish is just looking one more time than everyone else.", pattern: "waves" },
-      ],
-    },
-    code: {
-      lead: "The rules of mischief. Click one open.",
-      rows: [
-        {
-          year: "01",
-          title: "Hide one thing per page",
-          body: "Every page gets one detail that rewards the curious. Nobody has to find it. Somebody always does.",
-          images: [{ src: "/people/siddhi-candid.webp", alt: "Siddhi laughing, holding a drink", pos: "50% 30%" }],
-        },
-        {
-          year: "02",
-          title: "Review like you mean it",
-          body: "Kind to people, ruthless to code. A review that only says “LGTM” didn't happen.",
-        },
-        {
-          year: "03",
-          title: "Every state is a screen",
-          body: "Loading, empty, error, success: the states nobody designs are the ones users remember.",
-          images: [{ src: "/people/siddhi-portrait.webp", alt: "Siddhi in a blue top under fairy lights", pos: "50% 25%" }],
-        },
-        {
-          year: "04",
-          title: "Delight is not decoration",
-          body: "A joke that slows someone down is a bug. Mischief only ships when it also makes the site easier to use.",
-        },
-      ],
-    },
+    weapons: [
+      { title: "The hidden detail", body: "Micro-interactions, easter eggs and the small moments that make a site feel alive." },
+      { title: "The sharp review", body: "Code reviews that catch the bug, the edge case and the naming crime before they ship." },
+      { title: "The second look", body: "Every screen, every state, every device. Polish is looking one more time than everyone else." },
+    ],
+    photo: { src: "/people/siddhi-portrait.webp", alt: "Siddhi Dhoke smiling under fairy lights", pos: "50% 26%" },
+    thumb: "/people/siddhi-portrait.webp",
+    strip: [{ src: "/people/siddhi-candid.webp", alt: "Siddhi laughing, holding a drink", pos: "50% 30%" }],
   },
-};
+];
 
 export const footer = {
   writeLabel: "Write to us",

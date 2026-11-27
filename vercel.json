@@ -1,3 +1,0 @@
-{
-  "rewrites": [{ "source": "/(nakul|siddhi)", "destination": "/index.html" }]
-}

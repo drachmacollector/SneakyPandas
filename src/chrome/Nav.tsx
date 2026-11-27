@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, ScrollTrigger } from "../lib/gsap";
-import { Link, useRouter } from "../lib/router";
+import { useJump, type Dest } from "../lib/jump";
 import { lockScroll } from "../lib/scroll";
 import { nav } from "../data/content";
 import { Mon } from "../art/Mon";
@@ -15,35 +15,34 @@ export function Nav() {
   const bar = useRef<HTMLElement>(null);
   const [tone, setTone] = useState<"red" | "paper">("red");
   const [open, setOpen] = useState(false);
-  const { route, visit } = useRouter();
+  const { glide } = useJump();
 
-  useGSAP(
-    () => {
-      const show = gsap.quickTo(bar.current, "yPercent", { duration: 0.5, ease: "power3.out" });
-      let last = 0;
-      const st = ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const y = self.scroll();
-          if (y < 120 || self.direction === -1) show(0);
-          else if (y - last > 4) show(-102);
-          last = y;
-          const probe = document.elementFromPoint(window.innerWidth / 2, (bar.current?.offsetHeight ?? 80) + 4);
-          const sec = probe?.closest<HTMLElement>("[data-tone]");
-          setTone(sec?.dataset.tone === "red" ? "red" : "paper");
-        },
-      });
-      return () => st.kill();
-    },
-    { dependencies: [visit] },
-  );
+  useGSAP(() => {
+    const show = gsap.quickTo(bar.current, "yPercent", { duration: 0.5, ease: "power3.out" });
+    let last = 0;
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        const y = self.scroll();
+        if (y < 120 || self.direction === -1) show(0);
+        else if (y - last > 4) show(-102);
+        last = y;
+        const probe = document.elementFromPoint(window.innerWidth / 2, (bar.current?.offsetHeight ?? 80) + 4);
+        const sec = probe?.closest<HTMLElement>("[data-tone]");
+        setTone(sec?.dataset.tone === "red" ? "red" : "paper");
+      },
+    });
+    return () => st.kill();
+  });
 
-  useEffect(() => {
-    setTone("red");
-  }, [visit]);
+  const hop = (d: Dest) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    glide(d);
+  };
 
   const red = tone === "red";
+  const link = "t-wide u-line justify-self-center text-[clamp(1rem,1.9vw,1.75rem)]";
   return (
     <>
       <header
@@ -56,33 +55,27 @@ export function Nav() {
           className="mx-[var(--rail)] grid h-full grid-cols-3 items-center border-b"
           style={{ borderColor: red ? "color-mix(in oklab, var(--color-paper) 45%, transparent)" : "var(--line)" }}
         >
-          <button
-            type="button"
-            className="t-wide u-line justify-self-center text-[clamp(1rem,1.9vw,1.75rem)]"
-            aria-expanded={open}
-            aria-controls="site-menu"
-            onClick={() => setOpen(true)}
-            data-cursor="Open"
-          >
+          <button type="button" className={link} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(true)} data-cursor="Open">
             {nav.menu}
           </button>
-          <Link to="home" hash="conquests" className="t-wide u-line justify-self-center text-[clamp(1rem,1.9vw,1.75rem)]" data-cursor="Go">
+          <a href="#conquests" className={link} onClick={hop("conquests")} data-cursor="Go">
             {nav.work}
-          </Link>
-          <Link to="home" hash="pact" className="t-wide u-line justify-self-center text-[clamp(1rem,1.9vw,1.75rem)]" data-cursor="Go">
+          </a>
+          <a href="#pact" className={link} onClick={hop("pact")} data-cursor="Go">
             {nav.contact}
-          </Link>
+          </a>
         </nav>
       </header>
-      <Menu open={open} onClose={() => setOpen(false)} current={route} />
+      <Menu open={open} onClose={() => setOpen(false)} />
     </>
   );
 }
 
-function Menu({ open, onClose, current }: { open: boolean; onClose: () => void; current: string }) {
+function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const { contextSafe } = useGSAP({ scope: ref });
+  const { jump } = useJump();
 
   useEffect(() => {
     const el = ref.current;
@@ -120,14 +113,7 @@ function Menu({ open, onClose, current }: { open: boolean; onClose: () => void; 
   });
 
   return (
-    <div
-      ref={ref}
-      id="site-menu"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Site menu"
-      className="fixed inset-0 z-[60] flex flex-col bg-paper text-shu"
-    >
+    <div ref={ref} id="site-menu" role="dialog" aria-modal="true" aria-label="Site menu" className="fixed inset-0 z-[60] flex flex-col bg-paper text-shu">
       <div className="mx-[var(--rail)] grid shrink-0 place-items-center border-b border-[var(--line)]" style={{ height: "var(--nav-h)" }}>
         <button type="button" className="menu-close t-wide u-line text-[clamp(1rem,1.9vw,1.75rem)]" onClick={onClose} data-cursor="Close">
           {nav.close}
@@ -135,17 +121,20 @@ function Menu({ open, onClose, current }: { open: boolean; onClose: () => void; 
       </div>
       <ul className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-auto p-2 md:grid-cols-3 md:gap-0 md:px-0 md:py-0">
         {nav.menuCards.map((c) => (
-          <li key={c.route} className="menu-card min-h-[9rem] md:border-x md:border-[var(--line)] md:p-3">
-            <Link
-              to={c.route}
-              onClick={onClose}
+          <li key={c.dest} className="menu-card min-h-[9rem] md:border-x md:border-[var(--line)] md:p-3">
+            <a
+              href={c.dest === "top" ? "#" : `#${c.dest}`}
               className="block h-full"
-              aria-current={current === c.route ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                onClose();
+                jump(c.dest);
+              }}
               onMouseEnter={(e) => hover(e.currentTarget, true)}
               onMouseLeave={(e) => hover(e.currentTarget, false)}
               onFocus={(e) => hover(e.currentTarget, true)}
               onBlur={(e) => hover(e.currentTarget, false)}
-              data-cursor="Enter"
+              data-cursor="Go"
             >
               <Cartouche className="grid h-full place-items-center overflow-hidden text-center" r={18}>
                 <span className="mc-flood notch absolute inset-[6px] origin-bottom scale-y-0 bg-shu" style={{ ["--r" as string]: "14px" }} />
@@ -156,12 +145,10 @@ function Menu({ open, onClose, current }: { open: boolean; onClose: () => void; 
                     <br />
                     {c.name[1]}
                   </span>
-                  <span className="mc-meta t-label mt-4 block text-shu-deep">
-                    {current === c.route ? "You are here" : c.meta}
-                  </span>
+                  <span className="mc-meta t-label mt-4 block text-shu-deep">{c.meta}</span>
                 </span>
               </Cartouche>
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

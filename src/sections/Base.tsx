@@ -47,15 +47,15 @@ export function Base({
   );
 
   return (
-    <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="py-[clamp(1.5rem,5vh,3rem)]">
+    <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="pt-0 pb-[clamp(1.5rem,4vh,2.5rem)]">
       <div className="base-field relative grid overflow-hidden bg-shu md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" data-tone="red">
-        <div className="relative min-h-[26rem] md:min-h-[46rem]">{visual}</div>
+        <div className="relative min-h-[26rem] md:min-h-[40rem]">{visual}</div>
         <div className="relative flex items-center p-[clamp(1rem,3vw,2.5rem)]">
           <Cartouche
             r={20}
             double={8}
             stroke="color-mix(in oklab, var(--color-shu) 60%, transparent)"
-            className="base-card notch w-full bg-paper px-[clamp(1.25rem,4vw,3.5rem)] py-[clamp(3rem,10vh,6rem)] text-center"
+            className="base-card notch w-full bg-paper px-[clamp(1.25rem,4vw,3.5rem)] py-[clamp(2.5rem,8vh,5rem)] text-center"
             style={{ ["--r" as string]: "20px" }}
           >
             <h2 className="t-wide text-shu" style={{ fontSize: "clamp(1.35rem, 2.5vw, 2.4rem)" }}>
@@ -74,42 +74,5 @@ export function Base({
         </div>
       </div>
     </Frame>
-  );
-}
-
-/** Founder variant of the visual: a duotone photo seen through a pinging lens. */
-export function PhotoLens({ src, alt, pos }: { src: string; alt: string; pos: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      if (prefersReduced()) return;
-      const q = gsap.utils.selector(ref);
-      gsap.fromTo(
-        q(".lens-photo"),
-        { clipPath: "circle(0% at 50% 50%)" },
-        { clipPath: "circle(50% at 50% 50%)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top 80%", end: "center 50%", scrub: 0.6 } },
-      );
-      gsap.fromTo(q(".lens-photo img"), { scale: 1.35 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } });
-      const ping = gsap.timeline({ repeat: -1, repeatDelay: 0.6, paused: true });
-      ping.fromTo(q(".lens-ring"), { scale: 0.75, opacity: 1 }, { scale: 1.45, opacity: 0, duration: 1.8, ease: "power2.out", stagger: 0.5 });
-      gsap.timeline({ scrollTrigger: { trigger: ref.current, start: "top 60%", onEnter: () => ping.play(), onLeaveBack: () => ping.pause() } });
-    },
-    { scope: ref },
-  );
-
-  return (
-    <div ref={ref} className="absolute inset-0 grid place-items-center overflow-hidden">
-      <div className="relative aspect-square w-[min(78%,30rem)]">
-        <div className="lens-photo absolute inset-0 overflow-hidden rounded-full bg-shu">
-          <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover mix-blend-multiply" style={{ objectPosition: pos, filter: "grayscale(1) contrast(1.3) brightness(1.1)" }} />
-        </div>
-        <span className="pointer-events-none absolute -inset-3 rounded-full border-2 border-paper/70" />
-        {[0, 1].map((i) => (
-          <span key={i} className="lens-ring pointer-events-none absolute inset-0 rounded-full border-[6px] border-paper opacity-0" />
-        ))}
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4" style={{ background: "linear-gradient(transparent, var(--color-paper))" }} />
-    </div>
   );
 }

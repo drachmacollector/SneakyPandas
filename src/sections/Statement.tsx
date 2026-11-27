@@ -3,14 +3,17 @@ import { gsap, useGSAP, SplitText, prefersReduced } from "../lib/gsap";
 import { Frame } from "../ui/Frame";
 import { Cartouche } from "../ui/Cartouche";
 import { Ornament } from "../art/Mon";
+import { useJump } from "../lib/jump";
+import { profiles } from "../data/content";
 
 /**
  * The introduction card. Its notched frame inks itself around the text, the
  * fan ornament opens (MorphSVG), then the statement fills word by word as you read
  * down the page (scrubbed), like ink soaking into paper.
  */
-export function Statement({ head, body, index, rail, railRight }: { head: string; body: string; index: string; rail: string; railRight?: string }) {
+export function Statement({ head, body, index, rail, railRight }: { head: string; body?: string; index: string; rail: string; railRight?: string }) {
   const ref = useRef<HTMLElement>(null);
+  const { glide } = useJump();
   const [ready, setReady] = useState(false);
 
   useGSAP(
@@ -53,13 +56,32 @@ export function Statement({ head, body, index, rail, railRight }: { head: string
   );
 
   return (
-    <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="px-[clamp(0.75rem,3vw,3rem)] pb-[clamp(2rem,6vh,4rem)] pt-0">
-      <Cartouche r={22} onSized={() => setReady(true)} className="mx-auto flex max-w-[64rem] flex-col items-center px-[clamp(1.25rem,6vw,6rem)] py-[clamp(3.5rem,11vh,8rem)] text-center">
+    <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="px-[clamp(0.75rem,3vw,3rem)] pb-[clamp(1.25rem,3.5vh,2.5rem)] pt-0">
+      <Cartouche r={22} onSized={() => setReady(true)} className="mx-auto flex max-w-[64rem] flex-col items-center px-[clamp(1.25rem,6vw,6rem)] py-[clamp(2.75rem,8vh,5.5rem)] text-center">
         <Ornament className="mb-8 w-[clamp(4rem,7vw,6rem)]" />
         <h2 className="st-head t-wide text-shu" style={{ fontSize: "clamp(1.45rem, 3.4vw, 3.25rem)" }}>
-          {head}
+          {head.split(/(Nakul|Siddhi)/).map((part, i) => {
+            const who = part === "Nakul" ? "nakul" : part === "Siddhi" ? "siddhi" : null;
+            if (!who) return <span key={i}>{part}</span>;
+            const p = profiles.find((x) => x.id === who)!;
+            return (
+              <a
+                key={i}
+                href={`#${who}`}
+                className="st-name u-line relative inline-block"
+                data-cursor={p.lines[0]}
+                data-cursor-img={p.thumb}
+                onClick={(e) => {
+                  e.preventDefault();
+                  glide(who);
+                }}
+              >
+                {part}
+              </a>
+            );
+          })}
         </h2>
-        <p className="st-body t-body mx-auto mt-8 max-w-[44ch] text-shu-deep">{body}</p>
+        {body && <p className="st-body t-body mx-auto mt-8 max-w-[44ch] text-shu-deep">{body}</p>}
       </Cartouche>
     </Frame>
   );

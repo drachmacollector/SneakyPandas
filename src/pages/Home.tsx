@@ -19,7 +19,7 @@ export function Home() {
     <>
       <Hero title="SneakyPandas" kana={h.hero.kana} lines={h.hero.lines} variant="studio" railLeft={h.hero.railLeft} railRight={h.hero.railRight} index={n(1)} />
       <Biodata crest={h.biodata.crest} mon="studio" stats={h.biodata.stats} index={n(2)} rail={h.biodata.rail} />
-      <Statement head={h.statement.head} body={h.statement.body} index={n(3)} rail={h.statement.rail} railRight="SneakyPandas" />
+      <Statement head={h.statement.head} index={n(3)} rail={h.statement.rail} railRight="SneakyPandas" />
       <Base
         head={h.territory.head}
         body={h.territory.body}
@@ -32,18 +32,7 @@ export function Home() {
       <Marquee words={h.marquee} />
       <Conquests index={n(6)} />
       <Way index={n(7)} />
-      <Masters
-        id="masters"
-        kicker={h.masters.kicker}
-        word={h.masters.word}
-        index={n(8)}
-        rail={h.masters.rail}
-        railRight={h.masters.railRight}
-        cards={[
-          { route: "nakul", panda: "nakul", name: "Nakul Bhadade", role: "The strategist" },
-          { route: "siddhi", panda: "siddhi", name: "Siddhi Dhoke", role: "The mischief" },
-        ]}
-      />
+      <Masters index={n(8)} />
       <Pact index={n(9)} />
     </>
   );

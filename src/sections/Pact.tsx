@@ -7,6 +7,7 @@ import { Accordion } from "../ui/Accordion";
 import { home } from "../data/content";
 import { tiers } from "../data/pricing";
 import { mailto, site } from "../config/site";
+import { Mon } from "../art/Mon";
 
 /**
  * The close: three tier cards flip up like tablets, then a hanko seal slams
@@ -86,16 +87,13 @@ export function Pact({ index }: { index: string }) {
       {/* seal */}
       <div className="pact-seal-wrap mt-[clamp(4rem,12vh,7rem)] flex flex-col items-center text-center">
         <a href={mailto()} className="group relative grid place-items-center" data-cursor="Write" aria-label={`${p.cta} — email both founders`}>
-          <span className="pact-shock pointer-events-none absolute inset-0 rounded-[18%] border-4 border-shu opacity-0" aria-hidden="true" />
-          <span className="pact-seal notch grid aspect-square w-[clamp(8.5rem,15vw,12rem)] place-items-center bg-shu text-paper transition-transform duration-300 group-hover:rotate-[-4deg] group-hover:scale-105" style={{ ["--r" as string]: "18px" }}>
-            <span className="flex flex-col items-center">
-              <span className="t-jp text-[clamp(3.2rem,6vw,4.8rem)] leading-none" aria-hidden="true">
-                忍
-              </span>
-              <span className="t-label mt-2">{p.cta}</span>
-            </span>
+          <span className="pact-shock pointer-events-none absolute inset-0 rounded-full border-4 border-shu opacity-0" aria-hidden="true" />
+          {/* the seal is the clan crest itself, the same mark as the favicon */}
+          <span className="pact-seal grid aspect-square w-[clamp(9rem,15vw,12.5rem)] place-items-center rounded-full bg-shu transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-105">
+            <Mon kind="studio" fg="var(--color-paper)" bg="var(--color-shu)" className="w-[86%]" />
           </span>
         </a>
+        <p className="t-label mt-4 text-shu">{p.cta}</p>
         <div className="mt-10 flex flex-col items-center gap-2">
           {site.emails.map((e) => (
             <span key={e} className="split-mask block">

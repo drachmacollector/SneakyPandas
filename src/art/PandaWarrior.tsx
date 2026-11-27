@@ -37,6 +37,13 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
   const uid = useId().replace(/:/g, "");
   const id = (n: string) => `${uid}-${n}`;
   const hidden = armored ? undefined : { opacity: 0 };
+  // per-warrior armour palette: the studio wears black lacquer, Nakul (the
+  // general) wears red plates over black; Siddhi's shinobi kit is drawn
+  // separately below
+  const A =
+    variant === "nakul"
+      ? { plate: C.shu, plateLine: C.ink, trim: C.ink }
+      : { plate: C.ink, plateLine: C.paper, trim: C.shu };
 
   return (
     <svg
@@ -90,16 +97,27 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
 
       {/* ── armour: neck guard behind the head ─────────────────────────── */}
       <g className="pw-shikoro" style={hidden}>
-        {[0, 1].map((m) => (
-          <g key={m} transform={m ? mirror : undefined}>
-            <path
-              d="M232 452 C170 500 120 590 82 742 C140 770 214 760 262 724 C240 640 232 560 250 470 Z"
-              fill={C.ink}
-            />
-            <path d="M226 540 C190 560 152 600 126 640 M220 610 C188 630 150 668 108 700 M232 680 C200 700 160 724 118 740" stroke={C.paper} strokeOpacity="0.45" strokeWidth="3" fill="none" />
-            <path d="M82 742 C140 770 214 760 262 724" stroke={C.shu} strokeWidth="8" fill="none" />
+        {variant === "siddhi" ? (
+          // shinobi hood drape, falling to the shoulders
+          <g>
+            <path d="M188 430 C150 560 136 690 104 800 L696 800 C664 690 650 560 612 430 Z" fill={C.ink} />
+            <path d="M170 560 C200 640 214 720 210 800 M630 560 C600 640 586 720 590 800" stroke={C.paper} strokeOpacity="0.25" strokeWidth="3" fill="none" />
           </g>
-        ))}
+        ) : (
+          [0, 1].map((m) => (
+            <g key={m} transform={m ? mirror : undefined}>
+              <path d="M232 452 C170 500 120 590 82 742 C140 770 214 760 262 724 C240 640 232 560 250 470 Z" fill={A.plate} />
+              <path
+                d="M226 540 C190 560 152 600 126 640 M220 610 C188 630 150 668 108 700 M232 680 C200 700 160 724 118 740"
+                stroke={A.plateLine}
+                strokeOpacity={variant === "nakul" ? 0.8 : 0.45}
+                strokeWidth="3"
+                fill="none"
+              />
+              <path d="M82 742 C140 770 214 760 262 724" stroke={A.trim} strokeWidth="8" fill="none" />
+            </g>
+          ))
+        )}
       </g>
 
       {/* ── kimono body ───────────────────────────────────────────────── */}
@@ -125,22 +143,60 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
 
       {/* ── armour: chest plate ──────────────────────────────────────── */}
       <g className="pw-do" style={hidden}>
-        <path d="M128 1000 A272 272 0 0 1 672 1000 Z" fill={`url(#${id("do")})`} />
-        {[220, 170, 120].map((r) => (
-          <path key={r} d={`M${400 - r} 1000 A${r} ${r} 0 0 1 ${400 + r} 1000`} fill="none" stroke={C.ink} strokeWidth="3" />
-        ))}
-        <path d="M128 1000 A272 272 0 0 1 672 1000" fill="none" stroke={C.shu} strokeWidth="10" />
+        {variant === "siddhi" ? (
+          // crossed shinobi straps with a shuriken buckle
+          <g>
+            <path d="M262 786 L300 776 L560 1000 L506 1000 Z" fill={C.shu} />
+            <path d="M538 786 L500 776 L240 1000 L294 1000 Z" fill={C.shu} />
+            <circle cx="400" cy="886" r="34" fill={C.paper} />
+            <path d={SHURIKEN} transform="translate(400 886) scale(0.62)" fill={C.ink} />
+          </g>
+        ) : (
+          <g>
+            <path d="M128 1000 A272 272 0 0 1 672 1000 Z" fill={variant === "nakul" ? C.ink : `url(#${id("do")})`} />
+            {[220, 170, 120].map((r) => (
+              <path key={r} d={`M${400 - r} 1000 A${r} ${r} 0 0 1 ${400 + r} 1000`} fill="none" stroke={variant === "nakul" ? C.paper : C.ink} strokeOpacity={variant === "nakul" ? 0.55 : 1} strokeWidth="3" />
+            ))}
+            <path d="M128 1000 A272 272 0 0 1 672 1000" fill="none" stroke={C.shu} strokeWidth="10" />
+            {variant === "nakul" && (
+              <g transform="translate(400 950)">
+                <circle r="30" fill={C.shu} />
+                <path d="M-14 -8 C-6 10 6 10 14 -8 C6 2 -6 2 -14 -8 Z" fill={C.paper} transform="scale(1.4)" />
+              </g>
+            )}
+          </g>
+        )}
       </g>
 
       {/* ── armour: shoulder plates ──────────────────────────────────── */}
       {(["l", "r"] as const).map((s) => (
         <g key={s} className={`pw-sode-${s}`} style={hidden}>
-          <g transform={s === "r" ? mirror : undefined}>
-            <path d={SODE} fill={C.ink} />
-            <path d={SODE} fill={`url(#${id("lattice")})`} />
-            <path d="M58 838 C120 800 214 786 288 796" stroke={C.shu} strokeWidth="12" strokeLinecap="round" fill="none" />
-            <path d="M48 916 C120 884 196 872 276 876" stroke={C.shu} strokeWidth="5" fill="none" />
-          </g>
+          {variant === "siddhi" ? (
+            <g>
+              {s === "r" && (
+                // katana slung across the back, hilt over the right shoulder
+                <g transform="rotate(38 640 760)">
+                  <rect x="618" y="520" width="44" height="250" rx="12" fill={C.ink} />
+                  {[548, 590, 632, 674, 716].map((y) => (
+                    <path key={y} d={`M624 ${y} L640 ${y + 18} L656 ${y} L640 ${y - 18} Z`} fill={C.paper} />
+                  ))}
+                  <ellipse cx="640" cy="778" rx="58" ry="16" fill={C.shu} />
+                  <rect x="606" y="508" width="68" height="20" rx="6" fill={C.shu} />
+                </g>
+              )}
+              <g transform={s === "r" ? mirror : undefined}>
+                <path d="M84 880 C110 816 200 790 292 796 L284 862 C214 856 148 872 96 918 Z" fill={C.ink} />
+                <path d="M92 896 C146 852 214 838 286 842" stroke={C.shu} strokeWidth="10" strokeLinecap="round" fill="none" />
+              </g>
+            </g>
+          ) : (
+            <g transform={s === "r" ? mirror : undefined}>
+              <path d={SODE} fill={A.plate} />
+              <path d={SODE} fill={`url(#${id("lattice")})`} opacity={variant === "nakul" ? 0.7 : 1} />
+              <path d="M58 838 C120 800 214 786 288 796" stroke={A.trim} strokeWidth="12" strokeLinecap="round" fill="none" />
+              <path d="M48 916 C120 884 196 872 276 876" stroke={A.trim} strokeWidth="5" fill="none" />
+            </g>
+          )}
         </g>
       ))}
 
@@ -229,36 +285,88 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
 
       {/* ── armour: mask + throat guard ──────────────────────────────── */}
       <g className="pw-yodare" style={hidden}>
-        <path d="M300 690 L500 690 L520 790 L280 790 Z" fill={C.ink} />
-        <path d="M296 722 H504 M290 756 H510" stroke={C.paper} strokeWidth="3" opacity="0.6" />
-        <path d="M280 790 L520 790" stroke={C.shu} strokeWidth="8" />
+        {variant === "siddhi" ? (
+          // red neck scarf with a tail streaming out to the side
+          <g>
+            <path d="M296 696 C360 722 440 722 504 696 L522 776 C440 798 360 798 278 776 Z" fill={C.shu} />
+            <path d="M496 716 C580 724 652 694 712 636 C700 714 628 770 520 772 Z" fill={C.shu} />
+            <path d="M300 730 C360 750 440 750 500 730" stroke={C.shuDark} strokeWidth="4" fill="none" />
+          </g>
+        ) : (
+          <g>
+            <path d="M300 690 L500 690 L520 790 L280 790 Z" fill={variant === "nakul" ? C.shu : C.ink} />
+            <path d="M296 722 H504 M290 756 H510" stroke={variant === "nakul" ? C.ink : C.paper} strokeWidth="3" opacity="0.6" />
+            <path d="M280 790 L520 790" stroke={variant === "nakul" ? C.ink : C.shu} strokeWidth="8" />
+          </g>
+        )}
       </g>
       <g className="pw-menpo" style={hidden}>
-        <path d="M256 598 C298 584 350 594 372 604 L428 604 C450 594 502 584 544 598 C552 652 500 716 400 720 C300 716 248 652 256 598 Z" fill={`url(#${id("menpo")})`} />
-        <path d="M370 596 C384 586 416 586 430 596 L424 628 L376 628 Z" fill={C.ink} />
-        <path d="M400 646 C370 632 326 638 296 670 C338 660 372 664 400 660 C428 664 462 660 504 670 C474 638 430 632 400 646 Z" fill={C.paper} />
-        <rect x="356" y="676" width="88" height="16" rx="4" fill={C.ink} />
-        <path d="M368 676 V692 M384 676 V692 M400 676 V692 M416 676 V692 M432 676 V692" stroke={C.paper} strokeWidth="3" />
+        {variant === "siddhi" ? (
+          // cloth mask, knotted behind
+          <g>
+            <path d="M228 588 C300 576 360 598 400 598 C440 598 500 576 572 588 C578 664 506 720 400 722 C294 720 222 664 228 588 Z" fill={C.shu} />
+            <path d="M262 628 C320 650 480 650 538 628 M286 672 C340 690 460 690 514 672" stroke={C.shuDark} strokeWidth="5" fill="none" strokeLinecap="round" />
+            <path d="M386 606 C392 600 408 600 414 606 L410 620 L390 620 Z" fill={C.shuDark} />
+          </g>
+        ) : (
+          <g>
+            <path
+              d="M256 598 C298 584 350 594 372 604 L428 604 C450 594 502 584 544 598 C552 652 500 716 400 720 C300 716 248 652 256 598 Z"
+              fill={variant === "nakul" ? C.ink : `url(#${id("menpo")})`}
+            />
+            <path d="M370 596 C384 586 416 586 430 596 L424 628 L376 628 Z" fill={variant === "nakul" ? C.shu : C.ink} />
+            <path d="M400 646 C370 632 326 638 296 670 C338 660 372 664 400 660 C428 664 462 660 504 670 C474 638 430 632 400 646 Z" fill={C.paper} />
+            <rect x="356" y="676" width="88" height="16" rx="4" fill={variant === "nakul" ? C.shu : C.ink} />
+            <path d="M368 676 V692 M384 676 V692 M400 676 V692 M416 676 V692 M432 676 V692" stroke={C.paper} strokeWidth="3" />
+          </g>
+        )}
       </g>
 
-      {/* ── armour: helmet ───────────────────────────────────────────── */}
+      {/* ── armour: helmet / hood ────────────────────────────────────── */}
       <g className="pw-kabuto" style={hidden}>
-        <g className="pw-fuki">
-          {[0, 1].map((m) => (
-            <path
-              key={m}
-              transform={m ? mirror : undefined}
-              d="M200 446 C150 420 108 432 82 476 C124 476 168 490 204 524 Z"
-              fill={C.paper}
-              stroke={C.shu}
-              strokeWidth="8"
-            />
-          ))}
-        </g>
-        <path d="M190 476 C190 340 284 270 400 270 C516 270 610 340 610 476 Z" fill={C.ink} />
-        <path d="M400 272 V466 M340 280 C320 350 312 410 312 466 M460 280 C480 350 488 410 488 466 M286 306 C258 360 248 412 248 468 M514 306 C542 360 552 412 552 468" stroke={C.paper} strokeOpacity="0.4" strokeWidth="3" fill="none" />
-        <path d="M180 460 L620 460 L616 488 L184 488 Z" fill={C.shu} />
-        <circle cx="400" cy="288" r="14" fill={C.shu} />
+        {variant === "siddhi" ? (
+          <g>
+            {/* hood: covers the crown and the cheeks, leaving the eye band */}
+            <path d="M186 520 C180 352 282 262 400 262 C518 262 620 352 614 520 C590 486 520 466 400 466 C280 466 210 486 186 520 Z" fill={C.ink} />
+            <path d="M188 500 C176 580 196 650 252 704 L262 612 C236 580 224 540 226 504 Z" fill={C.ink} />
+            <path d="M612 500 C624 580 604 650 548 704 L538 612 C564 580 576 540 574 504 Z" fill={C.ink} />
+            {/* hachigane: the steel forehead plate */}
+            <rect x="292" y="420" width="216" height="48" rx="10" fill={C.paper} stroke={C.shu} strokeWidth="6" />
+            {[314, 486].map((x) => (
+              <circle key={x} cx={x} cy="444" r="6" fill={C.shu} />
+            ))}
+          </g>
+        ) : (
+          <g>
+            <g className="pw-fuki">
+              {[0, 1].map((m) => (
+                <path
+                  key={m}
+                  transform={m ? mirror : undefined}
+                  d="M200 446 C150 420 108 432 82 476 C124 476 168 490 204 524 Z"
+                  fill={variant === "nakul" ? C.shu : C.paper}
+                  stroke={variant === "nakul" ? C.paper : C.shu}
+                  strokeWidth="8"
+                />
+              ))}
+            </g>
+            {variant === "nakul" ? (
+              // eboshi-nari kabuto: the tall court hat, forged in iron
+              <g>
+                <path d="M190 476 C190 364 252 304 330 288 L344 150 C346 120 366 104 400 104 C434 104 454 120 456 150 L470 288 C548 304 610 364 610 476 Z" fill={C.ink} />
+                <path d="M400 108 V466 M372 120 L360 290 M428 120 L440 290 M300 300 C270 360 256 414 252 468 M500 300 C530 360 544 414 548 468" stroke={C.paper} strokeOpacity="0.35" strokeWidth="3" fill="none" />
+                <path d="M338 236 L462 236 L466 262 L334 262 Z" fill={C.shu} />
+              </g>
+            ) : (
+              <g>
+                <path d="M190 476 C190 340 284 270 400 270 C516 270 610 340 610 476 Z" fill={C.ink} />
+                <path d="M400 272 V466 M340 280 C320 350 312 410 312 466 M460 280 C480 350 488 410 488 466 M286 306 C258 360 248 412 248 468 M514 306 C542 360 552 412 552 468" stroke={C.paper} strokeOpacity="0.4" strokeWidth="3" fill="none" />
+                <circle cx="400" cy="288" r="14" fill={C.shu} />
+              </g>
+            )}
+            <path d="M180 460 L620 460 L616 488 L184 488 Z" fill={C.shu} />
+          </g>
+        )}
       </g>
       <g className="pw-maedate" style={hidden}>
         {variant === "studio" && (
@@ -271,17 +379,18 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
           </g>
         )}
         {variant === "nakul" && (
+          // Date-style crescent sweeping across the brow
           <g>
-            <path d="M176 238 C226 446 574 446 624 238 C566 384 234 384 176 238 Z" fill={C.paper} />
-            <path d="M400 330 L412 372 L454 384 L412 396 L400 438 L388 396 L346 384 L388 372 Z" fill={C.shu} />
+            <path d="M150 262 C214 474 586 474 650 262 C584 410 216 410 150 262 Z" fill={C.paper} />
+            <circle cx="400" cy="440" r="22" fill={C.shu} />
+            <circle cx="400" cy="440" r="9" fill={C.paper} />
           </g>
         )}
         {variant === "siddhi" && (
+          // a shuriken pinned to the forehead plate
           <g>
-            {[-30, 0, 30].map((r) => (
-              <path key={r} transform={`rotate(${r} 400 474)`} d="M400 474 C372 400 372 300 400 200 C428 300 428 400 400 474 Z" fill={C.paper} />
-            ))}
-            <circle cx="400" cy="470" r="26" fill={C.shu} />
+            <path d={SHURIKEN} transform="translate(400 444) scale(0.78)" fill={C.ink} />
+            <circle cx="400" cy="444" r="8" fill={C.paper} />
           </g>
         )}
       </g>
@@ -302,6 +411,9 @@ const HEAD =
 const PATCH =
   "M232 474 C262 448 334 470 374 506 C396 526 392 570 368 594 C342 620 290 620 262 598 C232 574 220 506 232 474 Z";
 const EYE = "M280 530 C300 510 342 518 356 552 C332 564 294 558 280 530 Z";
-const SODE = "M58 838 C120 800 214 786 288 796 L262 1000 L22 1000 C24 940 34 884 58 838 Z";
+/** four-bladed star, centred on 0 0, ~±40 */
+const SHURIKEN =
+  "M0 -42 L10 -10 L42 0 L10 10 L0 42 L-10 10 L-42 0 L-10 -10 Z";
+const SODE ="M58 838 C120 800 214 786 288 796 L262 1000 L22 1000 C24 940 34 884 58 838 Z";
 const BODY =
   "M70 1000 C78 880 150 806 268 782 C300 776 330 770 350 762 L450 762 C470 770 500 776 532 782 C650 806 722 880 730 1000 Z";
