@@ -13,6 +13,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin, Cus
 CustomEase.create("settle", "0.16, 1, 0.3, 1");
 CustomEase.create("cut", "0.76, 0, 0.24, 1");
 
+if (import.meta.env.DEV) Object.assign(window, { gsap, ScrollTrigger });
+
 export const REDUCED = "(prefers-reduced-motion: reduce)";
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 export const prefersReduced = () => window.matchMedia(REDUCED).matches;

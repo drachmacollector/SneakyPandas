@@ -77,6 +77,9 @@
   }
 }
 
+/* Everything below lives in the components layer so Tailwind utilities
+   (absolute, hidden, …) can still override it per element. */
+@layer components {
 /* -- type primitives ------------------------------------------------------- */
 .t-giant {
   font-family: var(--font-display);
@@ -203,6 +206,8 @@
 .u-line[aria-current="page"]::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+
 }
 
 /* -- cursor ---------------------------------------------------------------- */

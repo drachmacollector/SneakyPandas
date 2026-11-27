@@ -200,6 +200,7 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
 
       {/* ── bare-state headgear ──────────────────────────────────────── */}
       <g className="pw-hat" style={armored ? { opacity: 0 } : undefined}>
+       <g className="pw-hat-in">
         {variant === "studio" && (
           <g>
             <path d="M366 226 L434 226 L434 300 L400 322 L366 300 Z" fill={C.ink} />
@@ -223,6 +224,7 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <circle cx="400" cy="421" r="12" fill={C.paper} />
           </g>
         )}
+       </g>
       </g>
 
       {/* ── armour: mask + throat guard ──────────────────────────────── */}

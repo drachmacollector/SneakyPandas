@@ -1,0 +1,128 @@
+import { useRef, useState } from "react";
+import { gsap, useGSAP, prefersReduced } from "../lib/gsap";
+import { Frame } from "../ui/Frame";
+import { BigWord } from "../ui/BigWord";
+import { Cartouche } from "../ui/Cartouche";
+import { Accordion } from "../ui/Accordion";
+import { home } from "../data/content";
+import { tiers } from "../data/pricing";
+import { mailto, site } from "../config/site";
+
+/**
+ * The close: three tier cards flip up like tablets, then a hanko seal slams
+ * onto the paper (drops from above, overshoots, sends a shock ring) and the
+ * two inboxes print beneath it. Questions sit in the same unfolding list.
+ */
+export function Pact({ index }: { index: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const p = home.pact;
+  const [copied, setCopied] = useState<string | null>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReduced()) return;
+      const q = gsap.utils.selector(ref);
+      gsap.from(q(".pact-lead"), { y: 30, opacity: 0, duration: 0.9, ease: "settle", scrollTrigger: { trigger: q(".pact-lead")[0], start: "top 88%" } });
+      gsap.from(q(".pact-tier"), {
+        rotationX: -28,
+        y: 90,
+        transformOrigin: "50% 100%",
+        transformPerspective: 1400,
+        opacity: 0,
+        duration: 1,
+        ease: "settle",
+        stagger: 0.12,
+        scrollTrigger: { trigger: q(".pact-tiers")[0], start: "top 80%" },
+      });
+      gsap
+        .timeline({ scrollTrigger: { trigger: q(".pact-seal-wrap")[0], start: "top 75%" } })
+        .from(q(".pact-seal"), { scale: 3.2, rotation: -28, opacity: 0, duration: 0.5, ease: "power4.in" })
+        .to(q(".pact-seal"), { scale: 0.92, duration: 0.08, ease: "power1.out" })
+        .to(q(".pact-seal"), { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" })
+        .fromTo(q(".pact-shock"), { scale: 0.6, opacity: 0.9 }, { scale: 2.2, opacity: 0, duration: 0.9, ease: "power2.out" }, "<-0.05")
+        .from(q(".pact-mail"), { yPercent: 110, duration: 0.8, ease: "settle", stagger: 0.08 }, "<0.1")
+        .from(q(".pact-term"), { x: -20, opacity: 0, duration: 0.6, ease: "settle", stagger: 0.08 }, "<0.1");
+    },
+    { scope: ref },
+  );
+
+  const copy = async (e: string) => {
+    try {
+      await navigator.clipboard.writeText(e);
+      setCopied(e);
+      setTimeout(() => setCopied(null), 1600);
+    } catch {
+      window.location.href = `mailto:${e}`;
+    }
+  };
+
+  return (
+    <Frame ref={ref} id="pact" tone="paper" index={index} railLeft={p.rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(4rem,12vh,8rem)] pb-[clamp(4rem,12vh,8rem)]">
+      <BigWord kicker={p.kicker} word={p.word} size="clamp(3.8rem, 16vw, 15.5rem)" />
+      <p className="pact-lead t-body mx-auto mt-6 max-w-[42ch] text-center text-shu-deep">{p.lead}</p>
+
+      {/* tiers */}
+      <div className="mt-[clamp(3rem,9vh,5rem)]">
+        <h3 className="t-label text-center text-shu-deep">{p.pricingTitle}</h3>
+        <ul className="pact-tiers mt-6 grid gap-3 md:grid-cols-3">
+          {tiers.map((t, i) => (
+            <li key={t.name} className="pact-tier">
+              <Cartouche r={16} className={`h-full p-[8px] ${i === 1 ? "" : ""}`}>
+                <div className={`notch flex h-full flex-col items-center px-6 py-10 text-center ${i === 1 ? "bg-shu text-paper" : "bg-paper text-shu"}`} style={{ ["--r" as string]: "14px" }}>
+                  <p className="t-wide" style={{ fontSize: "clamp(1.2rem, 1.9vw, 1.7rem)" }}>
+                    {t.name}
+                  </p>
+                  <p className={`t-body mt-2 ${i === 1 ? "text-paper" : "text-shu-deep"}`}>{t.blurb}</p>
+                  <p className="t-giant mt-6 text-[clamp(2.6rem,4.6vw,4rem)]">{t.price}</p>
+                  <p className={`t-label mt-2 ${i === 1 ? "text-paper" : "text-shu-deep"}`}>{t.duration}</p>
+                </div>
+              </Cartouche>
+            </li>
+          ))}
+        </ul>
+        <p className="t-body mt-4 text-center text-[0.85rem] text-shu-deep">{p.pricingCaveat}</p>
+      </div>
+
+      {/* seal */}
+      <div className="pact-seal-wrap mt-[clamp(4rem,12vh,7rem)] flex flex-col items-center text-center">
+        <a href={mailto()} className="group relative grid place-items-center" data-cursor="Write" aria-label={`${p.cta} — email both founders`}>
+          <span className="pact-shock pointer-events-none absolute inset-0 rounded-[18%] border-4 border-shu opacity-0" aria-hidden="true" />
+          <span className="pact-seal notch grid aspect-square w-[clamp(8.5rem,15vw,12rem)] place-items-center bg-shu text-paper transition-transform duration-300 group-hover:rotate-[-4deg] group-hover:scale-105" style={{ ["--r" as string]: "18px" }}>
+            <span className="flex flex-col items-center">
+              <span className="t-jp text-[clamp(3.2rem,6vw,4.8rem)] leading-none" aria-hidden="true">
+                忍
+              </span>
+              <span className="t-label mt-2">{p.cta}</span>
+            </span>
+          </span>
+        </a>
+        <div className="mt-10 flex flex-col items-center gap-2">
+          {site.emails.map((e) => (
+            <span key={e} className="split-mask block">
+              <button type="button" onClick={() => copy(e)} className="pact-mail t-wide u-line block text-shu" style={{ fontSize: "clamp(1.1rem, 2.6vw, 2.2rem)" }} data-cursor={copied === e ? p.copied : p.copy}>
+                {e}
+              </button>
+            </span>
+          ))}
+          <p className="t-label mt-2 text-shu-deep" aria-live="polite">
+            {copied ? `${p.copied}: ${copied}` : "Click an address to copy it"}
+          </p>
+        </div>
+        <ul className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3">
+          {p.terms.map((t) => (
+            <li key={t} className="pact-term t-label flex items-center gap-2 text-shu-deep">
+              <span className="inline-block h-2 w-2 rotate-45 bg-shu" aria-hidden="true" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* faq */}
+      <div className="mt-[clamp(4rem,12vh,7rem)]">
+        <h3 className="t-label mb-6 text-center text-shu-deep">{p.faqTitle}</h3>
+        <Accordion items={p.faq.map((f) => ({ key: f.year, year: f.year, title: f.title, body: <p>{f.body}</p> }))} />
+      </div>
+    </Frame>
+  );
+}
