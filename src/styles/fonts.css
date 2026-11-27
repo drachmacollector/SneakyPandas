@@ -1,98 +1,24 @@
 /* ============================================================================
    FONT LAYER — the ONLY file to touch when swapping a typeface.
    ----------------------------------------------------------------------------
-   To swap a face for a downloaded font (e.g. something from ifonts.xyz):
-     1. Check its license allows web embedding, then drop the .woff2 into
-        /public/fonts/  (e.g. public/fonts/ShinjuDisplay.woff2)
-     2. Add an @font-face block below, e.g.:
-          @font-face {
-            font-family: "Shinju Display";
-            src: url("/fonts/ShinjuDisplay.woff2") format("woff2");
-            font-weight: 700;
-            font-display: swap;
-          }
-     3. Change ONE stack variable at the bottom, e.g.:
-          --font-stack-display: "Shinju Display", "Irazhumi", serif;
-   Nothing else in the codebase references font files or family names.
+   Anton            → the giant names and section words (ANTON, OFL)
+   Archivo (wdth)   → wide ultrabold subheads, labels, body (OFL, variable
+                      width + weight axes; we run it expanded for headings)
+   Mochiy Pop One   → Japanese garnish only (kana / kanji), never load-bearing
+   To swap one: change its import + the matching stack variable below.
    ============================================================================ */
 
-@import "@fontsource/yuji-syuku/400.css";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-500.css";
-
-/* Licensed display faces from iFonts (licenses resolved per Nakul, 2026-11-16) */
-@font-face {
-  font-family: "Toshira";
-  src: url("./toshira-japanese-brush-display-font/toshira.otf") format("opentype");
-  font-weight: 100 900; /* single-weight face: range stops the browser faking bold */
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-extralight.otf") format("opentype");
-  font-weight: 200;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-light.otf") format("opentype");
-  font-weight: 300;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-regular.otf") format("opentype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-medium.otf") format("opentype");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-semibold.otf") format("opentype");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-bold.otf") format("opentype");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-extrabold.otf") format("opentype");
-  font-weight: 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Irazhumi";
-  src: url("./irazhumi-font/irazhumi-black.otf") format("opentype");
-  font-weight: 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Baruse";
-  src: url("./baruse-aggressive-extreme-display-typeface/baruse.otf") format("opentype");
-  font-weight: 400 900;
-  font-display: swap;
-}
+@import "@fontsource/anton/400.css";
+@import "@fontsource/mochiy-pop-one/400.css";
+@import "@fontsource-variable/archivo/wdth.css";
 
 :root {
-  /* Display: H1, chapter titles, wordmark, tagline (large sizes only) */
-  --font-stack-display: "Toshira", "Irazhumi", Georgia, serif;
-  /* Serif: sub-headings, card titles, leads — where Toshira gets too busy */
-  --font-stack-serif: "Irazhumi", "Iowan Old Style", Georgia, serif;
-  /* Impact: the marquee and nothing else */
-  --font-stack-impact: "Baruse", "Toshira", serif;
-  /* Brush: decorative kanji + wordmark flourish ONLY — never body text */
-  --font-stack-brush: "Yuji Syuku", "Irazhumi", serif;
-  /* Body + UI */
-  --font-stack-body: "Irazhumi", "Hiragino Sans", system-ui, sans-serif;
-  /* Mono: ASCII art, tags, meta */
-  --font-stack-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  /* the giant condensed display words */
+  --font-stack-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  /* wide heavy subheads / stat values / list titles (font-stretch: 125%) */
+  --font-stack-wide: "Archivo Variable", "Arial Black", system-ui, sans-serif;
+  /* body + UI */
+  --font-stack-body: "Archivo Variable", system-ui, sans-serif;
+  /* Japanese garnish */
+  --font-stack-jp: "Mochiy Pop One", "Hiragino Sans", "Yu Gothic", sans-serif;
 }

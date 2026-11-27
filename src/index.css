@@ -2,313 +2,223 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   SneakyPandas — design tokens. Source of truth: docs/PLAN.md §3.
-   Contrast matrix is asserted by scripts/contrast-check.mjs — if you change a
-   color here, run `node scripts/contrast-check.mjs`.
+   SneakyPandas — "Unifiers" system.
+   Flat 2D woodblock-poster look: one hot vermilion, warm paper, warm ink.
+   Small text on red is always bold + uppercase; small red text on paper
+   uses --color-shu-deep (AA).
    ============================================================================ */
 
 @theme {
-  /* -- color: surfaces ----------------------------------------------------- */
-  --color-washi: #f4efe3;
-  --color-washi-dim: #e9e1cf;
-  --color-ink: #1c1915;
-  --color-ink-raise: #26221c;
-  /* -- color: inks & accents ---------------------------------------------- */
-  --color-ink-soft: #3a352e;
-  --color-ink-mute: #6e6657;
-  --color-vermilion: #c73e2d; /* large text (>=24px / 18.66px bold) + non-text only */
-  --color-vermilion-deep: #9b2d1f; /* body-size links, buttons, focus */
-  --color-gold: #b08d45; /* on ink only, never on washi */
-  --color-matcha: #6f7d5c; /* non-text fills only */
-  --color-matcha-deep: #4a5742; /* tag text on washi */
-
-  /* -- type scale ---------------------------------------------------------- */
-  --text-display-1: clamp(3rem, 8vw, 7rem);
-  --text-display-1--line-height: 1.04;
-  --text-display-1--letter-spacing: -0.01em;
-  --text-display-2: clamp(2.25rem, 5vw, 4.25rem);
-  --text-display-2--line-height: 1.1;
-  --text-title: 1.5rem;
-  --text-title--line-height: 1.3;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.75;
-  --text-meta: 0.8125rem;
-  --text-meta--line-height: 1.6;
-  --text-meta--letter-spacing: 0.02em;
-
-  /* -- radius: paper is cut, not rounded ----------------------------------- */
-  --radius-paper: 2px;
-
-  /* -- the only shadow: an ink blot ---------------------------------------- */
-  --shadow-ink: 0 18px 40px -24px rgb(28 25 21 / 0.45);
-  --shadow-ink-near: 0 8px 18px -10px rgb(28 25 21 / 0.4);
-}
-
-@theme inline {
-  --font-display: var(--font-stack-display);
-  --font-serif: var(--font-stack-serif);
-  --font-impact: var(--font-stack-impact);
-  --font-brush: var(--font-stack-brush);
-  --font-sans: var(--font-stack-body);
-  --font-mono: var(--font-stack-mono);
+  --color-shu: #d8322a; /* the red: big type, fills, surfaces */
+  --color-shu-deep: #b8261e; /* small red text on paper (AA 5:1) */
+  --color-shu-dark: #8f1b15; /* shading inside illustrations */
+  --color-blush: #f2a493; /* cheek / gradient pink */
+  --color-paper: #f7efe2;
+  --color-paper-dim: #eee3d0;
+  --color-ink: #1f1714;
+  --color-ink-soft: #3b2c26;
 }
 
 :root {
-  /* motion system (CSS side; GSAP uses its own named eases) */
-  --t-beat: 0.3s;
-  --t-stroke: 0.7s;
-  --ease-brush: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-settle: cubic-bezier(0.65, 0, 0.35, 1);
+  --font-display: var(--font-stack-display);
+  --font-wide: var(--font-stack-wide);
+  --font-body: var(--font-stack-body);
+  --font-jp: var(--font-stack-jp);
+  --rail: clamp(3.25rem, 8vw, 7.25rem);
+  --nav-h: 5.25rem;
+  --line: color-mix(in oklab, var(--color-shu) 55%, transparent);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --rail: 0px;
+    --nav-h: 4rem;
+  }
 }
 
 /* -- base ------------------------------------------------------------------ */
 @layer base {
   html {
-    font-family: var(--font-stack-body);
-    scrollbar-color: var(--color-ink-soft) var(--color-washi-dim);
+    font-family: var(--font-body);
+    background: var(--color-paper);
+    scrollbar-color: var(--color-shu) var(--color-paper-dim);
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
   }
   body {
-    background: var(--color-washi);
-    color: var(--color-ink);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-    caret-color: var(--color-vermilion-deep);
+    background: var(--color-paper);
+    color: var(--color-shu-deep);
+    font-size: 1rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-vermilion-deep);
-    color: var(--color-washi);
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: var(--color-washi-dim);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-ink-soft);
-    border: 2px solid var(--color-washi-dim);
-    border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-vermilion-deep);
+    background: var(--color-shu);
+    color: var(--color-paper);
   }
   :focus-visible {
-    outline: 2px solid var(--color-vermilion-deep);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
-    border-radius: var(--radius-paper);
   }
-  h1,
-  h2 {
-    font-family: var(--font-stack-display);
-    text-wrap: balance;
-  }
-  h3 {
-    font-family: var(--font-stack-serif);
-    font-weight: 700;
-    text-wrap: balance;
-  }
-  p {
-    max-width: 68ch;
-  }
-  img {
+  img,
+  svg {
     user-select: none;
   }
-}
-
-/* -- components ------------------------------------------------------------ */
-@layer components {
-  .wrap {
-    margin-inline: auto;
-    width: 100%;
-    max-width: 1200px;
-    padding-inline: 1.5rem;
-  }
-  @media (min-width: 768px) {
-    .wrap {
-      padding-inline: 3rem;
-    }
-  }
-
-  /* buttons: step on hover, press on click */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-family: var(--font-stack-body);
-    font-weight: 700;
-    font-size: 1rem;
-    line-height: 1;
-    padding: 1rem 1.75rem;
-    border-radius: var(--radius-paper);
-    transition:
-      transform var(--t-beat) var(--ease-brush),
-      background-color var(--t-beat) var(--ease-brush),
-      color var(--t-beat) var(--ease-brush),
-      box-shadow var(--t-beat) var(--ease-brush);
-  }
-  .btn:hover {
-    transform: translateY(-2px);
-  }
-  .btn:active {
-    transform: translateY(0) scale(0.98);
-  }
-  .btn-primary {
-    background: var(--color-vermilion-deep);
-    color: var(--color-washi);
-  }
-  .btn-primary:hover {
-    box-shadow: var(--shadow-ink-near);
-  }
-  .btn-ghost {
-    border: 1px solid currentColor;
-    background: transparent;
-  }
-
-  /* drawn link underline */
-  .link-draw {
-    position: relative;
-    text-decoration: none;
-  }
-  .link-draw::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    height: 2px;
-    width: 100%;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform var(--t-beat) var(--ease-brush);
-  }
-  .link-draw:hover::after,
-  .link-draw:focus-visible::after {
-    transform: scaleX(1);
-  }
-
-  /* static paper grain — data-uri turbulence, no runtime cost */
-  .grain-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    pointer-events: none;
-    opacity: 0.055;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  }
-
-  /* ink duotone photo plate.
-     Usage: <figure class="ink-photo"><img .../></figure>
-     The photo itself comes from src/config/site.ts — swap paths there. */
-  .ink-photo {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-paper);
-    background: var(--color-ink);
-  }
-  .ink-photo > img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(1) contrast(1.06) brightness(0.98);
-  }
-  .ink-photo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: var(--color-washi);
-    mix-blend-mode: multiply;
-    opacity: 0.92;
-  }
-  .ink-photo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: var(--color-ink);
-    mix-blend-mode: lighten;
-    opacity: 0.18;
-  }
-
-  /* painting plates (see src/components/art/ArtPlate.tsx) */
-  .art-blend {
-    mix-blend-mode: multiply;
-    filter: contrast(1.03) saturate(0.95);
-  }
-  .art-vignette {
-    mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, black 52%, transparent 92%);
-    -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, black 52%, transparent 92%);
-  }
-  .art-framed {
-    background: var(--color-washi);
-    padding: 10px;
-    border: 1px solid rgb(28 25 21 / 0.18);
-    border-radius: var(--radius-paper);
-    box-shadow: var(--shadow-ink);
-  }
-  .art-framed img {
-    border-radius: 1px;
-  }
-
-  /* tategaki vertical accents (decorative, hidden on mobile) */
-  .tategaki {
-    writing-mode: vertical-rl;
-    font-family: var(--font-stack-brush);
-    letter-spacing: 0.5em;
-    user-select: none;
+  button {
+    cursor: pointer;
   }
 }
 
-@keyframes desc-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+/* -- type primitives ------------------------------------------------------- */
+.t-giant {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.t-wide {
+  font-family: var(--font-wide);
+  font-weight: 850;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+.t-label {
+  font-family: var(--font-wide);
+  font-weight: 750;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.t-body {
+  font-family: var(--font-body);
+  font-weight: 520;
+  font-stretch: 100%;
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+  line-height: 1.55;
+}
+.t-jp {
+  font-family: var(--font-jp);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* the SplitText masks: a line/char lives inside an overflow-clipped box */
+.split-mask {
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+}
+
+/* -- grain ----------------------------------------------------------------- */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  opacity: 0.13;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 1.2 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* -- notched ("cartouche") fills: concave quarter-circle corners ------------ */
+.notch {
+  --r: 14px;
+  -webkit-mask:
+    radial-gradient(circle at 0 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) bottom right / 51% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) bottom right / 51% 51% no-repeat;
+}
+
+/* -- section frame: [rail | body | rail] with hairlines --------------------- */
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
+}
+.frame > .rail {
+  position: relative;
+  border-inline: 1px solid var(--frame-line, var(--line));
+  border-inline-width: 0 1px;
+}
+.frame > .rail:last-child {
+  border-inline-width: 1px 0;
+}
+.frame.on-red {
+  --frame-line: color-mix(in oklab, var(--color-paper) 45%, transparent);
+}
+.rail-text {
+  position: absolute;
+  left: 50%;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.rail:last-child .rail-text {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+@media (max-width: 767px) {
+  .frame > .rail {
+    display: none;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .frame {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
   }
 }
 
-@keyframes tech-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
+/* -- nav underline --------------------------------------------------------- */
+.u-line {
+  position: relative;
+}
+.u-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2em;
+  height: 0.12em;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+.u-line:hover::after,
+.u-line:focus-visible::after,
+.u-line[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* -- cursor ---------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button {
+    cursor: none;
   }
 }
 
-/* reduced motion: CSS side (JS side handled via gsap.matchMedia) */
 @media (prefers-reduced-motion: reduce) {
-  /* the work scroll stacks vertically — no pin means no horizontal travel */
-  [data-pinwrap] {
-    height: auto !important;
-    overflow: visible !important;
-  }
-  [data-track] {
-    height: auto !important;
-    width: 100% !important;
-    max-width: 1200px !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    padding: 4rem 1.5rem !important;
-  }
-  [data-track] > * {
-    transform: none !important;
-    width: 100% !important;
-  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 }
