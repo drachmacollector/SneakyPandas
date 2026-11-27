@@ -60,6 +60,14 @@ export function Cursor() {
     const leave = () => gsap.to([dot.current, ring.current], { opacity: 0, duration: 0.2 });
     const enter = () => gsap.to([dot.current, ring.current], { opacity: 1, duration: 0.2 });
 
+    // a route swap changes what's under a still pointer: drop the label
+    const reset = () => {
+      current = "";
+      setLabel("");
+      gsap.to(ring.current, { width: 34, height: 34, backgroundColor: "rgba(0,0,0,0)", duration: 0.3 });
+      gsap.to(dot.current, { scale: 1, duration: 0.25 });
+    };
+    window.addEventListener("sp:route", reset);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
@@ -67,6 +75,7 @@ export function Cursor() {
     document.addEventListener("pointerenter", enter);
     return () => {
       document.documentElement.classList.remove("has-cursor");
+      window.removeEventListener("sp:route", reset);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);

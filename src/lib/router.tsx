@@ -33,6 +33,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     if (push) window.history.pushState({}, "", paths[to] + (hash ? `#${hash}` : ""));
     setRoute(to);
     setVisit((v) => v + 1);
+    window.dispatchEvent(new Event("sp:route"));
   }, []);
 
   const go = useCallback(

@@ -40,14 +40,14 @@ export function Mon({ kind, fg = "var(--color-shu)", bg = "var(--color-paper)", 
 function PandaMon({ fg, bg }: { fg: string; bg: string }) {
   return (
     <g>
-      <circle cx="58" cy="60" r="24" fill={fg} />
-      <circle cx="142" cy="60" r="24" fill={fg} />
-      <circle cx="100" cy="108" r="64" fill={fg} />
-      <path d="M52 100 C62 88 84 94 92 108 C96 122 84 136 70 134 C56 132 46 116 52 100 Z" fill={bg} />
-      <path d="M148 100 C138 88 116 94 108 108 C104 122 116 136 130 134 C144 132 154 116 148 100 Z" fill={bg} />
-      <circle cx="74" cy="114" r="7" fill={fg} />
-      <circle cx="126" cy="114" r="7" fill={fg} />
-      <path d="M90 140 C96 136 104 136 110 140 C108 148 104 152 100 152 C96 152 92 148 90 140 Z" fill={bg} />
+      <circle cx="56" cy="58" r="24" fill={fg} />
+      <circle cx="144" cy="58" r="24" fill={fg} />
+      <circle cx="100" cy="106" r="62" fill={bg} stroke={fg} strokeWidth="9" />
+      <path d="M50 102 C58 84 84 90 94 106 C100 120 88 138 72 136 C56 134 44 118 50 102 Z" fill={fg} />
+      <path d="M150 102 C142 84 116 90 106 106 C100 120 112 138 128 136 C144 134 156 118 150 102 Z" fill={fg} />
+      <circle cx="76" cy="112" r="7" fill={bg} />
+      <circle cx="124" cy="112" r="7" fill={bg} />
+      <path d="M89 138 C96 133 104 133 111 138 C109 147 104 151 100 151 C96 151 91 147 89 138 Z" fill={fg} />
     </g>
   );
 }

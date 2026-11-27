@@ -67,7 +67,7 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
 
       /* ── armour-up, scrubbed ───────────────────────────────────── */
       const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) * 16 || 84;
-      const endScale = () => (window.innerWidth < 768 ? 1.18 : 1.36);
+      const endScale = () => (window.innerWidth < 768 ? 1.12 : 1.12);
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -87,7 +87,7 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
             scale: endScale,
             y: () => {
               const s = endScale();
-              const f = window.innerWidth < 768 ? 0.2 : 0.17;
+              const f = 0.18;
               return navH() + 16 - (wrap.offsetTop + f * wrap.offsetHeight * s);
             },
             duration: 0.75,
@@ -97,7 +97,8 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
         )
         .fromTo(q(".pw-hat"), { y: 0, opacity: 1 }, { y: -140, opacity: 0, duration: 0.12, ease: "power2.in", immediateRender: false }, 0.06)
         .fromTo(q(".pw-shikoro"), { opacity: 1, scaleY: 0, svgOrigin: "400 452" }, { scaleY: 1, duration: 0.2, ease: "back.out(1.4)" }, 0.18)
-        .fromTo(q(".pw-kabuto"), { opacity: 0, y: -560 }, { opacity: 1, y: 0, duration: 0.22, ease: "bounce.out" }, 0.14)
+        .fromTo(q(".pw-kabuto"), { opacity: 0, y: -560 }, { opacity: 1, duration: 0.01 }, 0.14)
+        .to(q(".pw-kabuto"), { y: 0, duration: 0.22, ease: "bounce.out" }, 0.14)
         .fromTo(q(".pw-ears-top"), { opacity: 0, scale: 0.4, svgOrigin: "400 330" }, { opacity: 1, scale: 1, duration: 0.1, ease: "back.out(3)" }, 0.34)
         .fromTo(q(".pw-maedate"), { opacity: 1, scale: 0, rotation: -25, svgOrigin: "400 470" }, { scale: 1, rotation: 0, duration: 0.18, ease: "back.out(2.2)" }, 0.38)
         .fromTo(q(".pw-menpo"), { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.16, ease: "power3.out" }, 0.42)
@@ -126,7 +127,7 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
 
         <Petals count={18} />
 
-        <h1 className="hero-intro absolute inset-x-0 z-[1] flex flex-col items-center text-center opacity-0" style={{ top: "calc(var(--nav-h) + 3.5svh)" }}>
+        <h1 className="hero-intro absolute inset-x-0 z-[1] flex flex-col items-center text-center opacity-0" style={{ top: "var(--title-top)" }}>
           <span className="split-mask block">
             <span className="hero-kana t-jp block text-[clamp(1.6rem,3.6vw,3.4rem)]" aria-hidden="true">
               {kana}
@@ -144,15 +145,15 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
           ))}
         </h1>
 
-        <div className="hero-char absolute z-[2] origin-top" style={{ left: "50%", width: "var(--hw)", marginLeft: "calc(var(--hw) / -2)", top: "calc(86svh - 0.65 * var(--hw))" }}>
+        <div className="hero-char absolute z-[2] origin-top" style={{ left: "50%", width: "var(--hw)", marginLeft: "calc(var(--hw) / -2)", top: "calc(var(--head-y) - 0.65 * var(--hw))" }}>
           <PandaWarrior variant={variant} className="block h-auto w-full" />
         </div>
 
         <div className="hero-shade pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[22svh] opacity-0" style={{ background: "linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-shu-dark) 55%, transparent))" }} />
       </div>
       <style>{`
-        .hero { height: 255svh; --hw: min(52vw, 80svh); --hero-fs: min(26vw, 35svh); }
-        @media (max-width: 767px) { .hero { height: 200svh; --hw: 104vw; --hero-fs: 27vw; } }
+        .hero { height: 255svh; --hw: min(52vw, 80svh); --hero-fs: min(26vw, 35svh); --title-top: calc(var(--nav-h) + 3.5svh); --head-y: 86svh; }
+        @media (max-width: 767px) { .hero { height: 210svh; --hw: 108vw; --hero-fs: 30vw; --title-top: calc(var(--nav-h) + 9svh); --head-y: 78svh; } }
       `}</style>
     </section>
   );
