@@ -12,9 +12,9 @@ export function startScroll() {
   gsap.ticker.lagSmoothing(0);
 }
 
-export function scrollToTarget(target: string | number | HTMLElement, immediate = false) {
+export function scrollToTarget(target: string | number | HTMLElement, immediate = false, offset = 0) {
   if (lenis) {
-    lenis.scrollTo(target, { immediate, force: true, duration: 1.6, offset: 0 });
+    lenis.scrollTo(target, { immediate, force: true, duration: 1.6, offset });
     return;
   }
   if (typeof target === "number") window.scrollTo({ top: target, behavior: immediate ? "auto" : "smooth" });

@@ -69,7 +69,7 @@ export function Statement({ head, body, index, rail, railRight }: { head: string
                 key={i}
                 href={`#${who}`}
                 className="st-name u-line relative inline-block"
-                data-cursor={p.lines[0]}
+                data-cursor={p.first}
                 data-cursor-img={p.thumb}
                 onClick={(e) => {
                   e.preventDefault();

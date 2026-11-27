@@ -15,6 +15,10 @@ const JumpCtx = createContext<Ctx | null>(null);
 
 const target = (d: Dest) => (d === "top" ? 0 : `#${d}`);
 const setHash = (d: Dest) => history.replaceState(null, "", d === "top" ? location.pathname : `#${d}`);
+/** a founder destination also asks Meet the masters to open that profile */
+const openFounder = (d: Dest) => {
+  if (d === "nakul" || d === "siddhi") window.dispatchEvent(new CustomEvent("sp:founder", { detail: d }));
+};
 
 export function JumpProvider({ children }: { children: ReactNode }) {
   const curtain = useRef<Curtain | null>(null);
@@ -22,6 +26,7 @@ export function JumpProvider({ children }: { children: ReactNode }) {
   const glide = useCallback((d: Dest) => {
     scrollToTarget(target(d));
     setHash(d);
+    openFounder(d);
   }, []);
 
   const jump = useCallback((d: Dest) => {
@@ -29,6 +34,7 @@ export function JumpProvider({ children }: { children: ReactNode }) {
       scrollToTarget(target(d), true);
       setHash(d);
       window.dispatchEvent(new Event("sp:jump"));
+      openFounder(d);
     };
     if (curtain.current) curtain.current(move, d);
     else move();

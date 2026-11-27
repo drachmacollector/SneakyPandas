@@ -79,9 +79,9 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
           invalidateOnRefresh: true,
         },
       });
-      tl.to(q(".hero-line-1 .hc"), { yPercent: -112, duration: 0.3, stagger: { each: 0.025, from: "center" }, ease: "power1.in" }, 0)
-        .to(q(".hero-line-2 .hc"), { yPercent: -112, duration: 0.3, stagger: { each: 0.025, from: "center" }, ease: "power1.in" }, 0.06)
-        .to(q(".hero-kana"), { yPercent: -110, duration: 0.2, ease: "power1.in" }, 0)
+      tl.to(q(".hero-line-1 .hc"), { yPercent: -112, duration: 0.42, stagger: { each: 0.03, from: "center" }, ease: "sine.inOut" }, 0)
+        .to(q(".hero-line-2 .hc"), { yPercent: -112, duration: 0.42, stagger: { each: 0.03, from: "center" }, ease: "sine.inOut" }, 0.08)
+        .to(q(".hero-kana"), { yPercent: -110, duration: 0.3, ease: "sine.inOut" }, 0)
         .to(
           wrap,
           {

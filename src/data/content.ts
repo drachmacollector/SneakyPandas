@@ -130,7 +130,7 @@ export const home = {
     railRight: "Nakul & Siddhi",
     kicker: "Meet the",
     word: "Masters",
-    lead: "Two pandas, two very different suits of armour. Same seal on everything we ship.",
+    lead: "Two pandas, two suits of armour. Hover to suit one up; click to meet them.",
   },
   pact: {
     rail: "Seal the pact",
@@ -169,25 +169,22 @@ export const home = {
   },
 };
 
-/* ── the masters: both founder profiles live on the home page ──────────── */
+/* ── the masters: two avatars side by side; a click opens the short profile ── */
 export type Photo = { src: string; alt: string; pos?: string };
 export type Profile = {
   id: "nakul" | "siddhi";
   panda: PandaVariant;
   mon: MonKind;
   kana: string;
-  lines: [string, string];
+  first: string;
+  name: string;
   role: string;
-  crest: string;
-  armour: string;
   head: string;
   body: string;
-  stats: Stat[];
-  weapons: { title: string; body: string }[];
+  skills: string[];
   photo: Photo;
-  /** small cursor preview + extra shots in the strip */
+  /** small cursor preview */
   thumb: string;
-  strip: Photo[];
 };
 
 export const profiles: Profile[] = [
@@ -195,57 +192,29 @@ export const profiles: Profile[] = [
     id: "nakul",
     panda: "nakul",
     mon: "nakul",
-    kana: "ナクル・バダデ",
-    lines: ["Nakul", "Bhadade"],
+    kana: "ナクル",
+    first: "Nakul",
+    name: "Nakul Bhadade",
     role: "The strategist",
-    crest: "[ Crest of the strategist ]",
-    armour: "Armour: the general. Iron court-hat helmet, crescent crest, red lacquered plates.",
-    head: "Nakul plans like a general and codes like he's being watched by one",
-    body: "He plans the build, argues with the pixels, and usually wins. If the site holds together under pressure — deadlines, traffic, scope — that's Nakul's doing. Chairs a mean committee, too.",
-    stats: [
-      { label: "Position", value: "Co-founder" },
-      { label: "Rank", value: "The strategist" },
-      { label: "On every build", value: "Plan, build, hold" },
-      { label: "Legacy", value: "Sites that hold" },
-    ],
-    weapons: [
-      { title: "The battle plan", body: "Scope, sequence and architecture before a single pixel moves." },
-      { title: "The long siege", body: "Performance budgets and the unglamorous work that keeps a launch standing." },
-      { title: "The war council", body: "One calm voice on client calls. Decisions get made, written down and kept." },
-    ],
+    head: "Plans like a general, codes like one is watching.",
+    body: "He plans the build, argues with the pixels and usually wins. If the site holds under pressure (deadlines, traffic, scope), that is Nakul.",
+    skills: ["Architecture", "Performance", "Client calls"],
     photo: { src: "/people/nakul-suit.webp", alt: "Nakul Bhadade in a black suit and red tie, mid-conversation", pos: "72% 30%" },
     thumb: "/people/nakul-suit.webp",
-    strip: [
-      { src: "/people/nakul-presenting.webp", alt: "Nakul presenting at a whiteboard", pos: "50% 30%" },
-      { src: "/people/nakul-profile.webp", alt: "Nakul thinking, pen raised", pos: "40% 40%" },
-      { src: "/people/nakul-desk.webp", alt: "Nakul at a desk with a laptop and gavel", pos: "50% 30%" },
-    ],
   },
   {
     id: "siddhi",
     panda: "siddhi",
     mon: "siddhi",
-    kana: "シッディ・ドーケ",
-    lines: ["Siddhi", "Dhoke"],
+    kana: "シッディ",
+    first: "Siddhi",
+    name: "Siddhi Dhoke",
     role: "The mischief",
-    crest: "[ Crest of the mischief ]",
-    armour: "Armour: the shinobi. Hood, steel brow plate, a shuriken and a blade over the shoulder.",
-    head: "Siddhi finds the detail you didn't ask for and hides it where you'll smile when you find it",
-    body: "If something on this page made you smile, assume it was Siddhi. The hover that answers back, the empty state with a joke in it, the bug caught before you ever saw it. The code reviews are less gentle.",
-    stats: [
-      { label: "Position", value: "Co-founder" },
-      { label: "Rank", value: "The mischief" },
-      { label: "On every build", value: "Find it, hide it, polish" },
-      { label: "Legacy", value: "Sites that wink" },
-    ],
-    weapons: [
-      { title: "The hidden detail", body: "Micro-interactions, easter eggs and the small moments that make a site feel alive." },
-      { title: "The sharp review", body: "Code reviews that catch the bug, the edge case and the naming crime before they ship." },
-      { title: "The second look", body: "Every screen, every state, every device. Polish is looking one more time than everyone else." },
-    ],
+    head: "Finds the detail you did not ask for, and hides it for you to find.",
+    body: "If something on this page made you smile, assume it was Siddhi. The hover that answers back, the bug caught before you saw it. The code reviews are less gentle.",
+    skills: ["Interaction", "Code review", "Polish"],
     photo: { src: "/people/siddhi-portrait.webp", alt: "Siddhi Dhoke smiling under fairy lights", pos: "50% 26%" },
     thumb: "/people/siddhi-portrait.webp",
-    strip: [{ src: "/people/siddhi-candid.webp", alt: "Siddhi laughing, holding a drink", pos: "50% 30%" }],
   },
 ];
 
