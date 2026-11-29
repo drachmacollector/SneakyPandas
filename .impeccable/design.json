@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "title": "Design System: SneakyPandas",
+  "extensions": {
+    "colorMeta": {
+      "shu": { "role": "primary", "displayName": "Shu Vermilion", "canonical": "#d8322a", "tonalRamp": ["#361816", "#6c1814", "#97211c", "#c22b24", "#db443d", "#e67a75", "#f1b4b1", "#f6eae9"] },
+      "shu-deep": { "role": "primary", "displayName": "Deep Shu", "canonical": "#b8261e", "tonalRamp": ["#371716", "#6e1712", "#992019", "#c52920", "#df423a", "#e87973", "#f2b4b0", "#f6eae9"] },
+      "shu-dark": { "role": "primary", "displayName": "Dark Shu", "canonical": "#8f1b15", "tonalRamp": ["#371715", "#6f1510", "#9c1d17", "#c8261d", "#e23f37", "#ea7771", "#f3b2af", "#f7eae9"] },
+      "blush": { "role": "secondary", "displayName": "Blush", "canonical": "#f2a493", "tonalRamp": ["#381b14", "#72200e", "#9f2c13", "#cd3919", "#e65232", "#ed846d", "#f5baad", "#f7ebe8"] },
+      "paper": { "role": "neutral", "displayName": "Washi Paper", "canonical": "#f7efe2", "tonalRamp": ["#332919", "#64481c", "#8c6527", "#b48232", "#cd9c4b", "#dcb87f", "#ebd7b7", "#f5f1ea"] },
+      "paper-dim": { "role": "neutral", "displayName": "Dim Washi", "canonical": "#eee3d0", "tonalRamp": ["#31291b", "#5e4822", "#83642f", "#a9813d", "#c29b56", "#d4b887", "#e7d7bc", "#f4f1eb"] },
+      "ink": { "role": "neutral", "displayName": "Sumi Ink", "canonical": "#1f1714", "tonalRamp": ["#2b2421", "#4e3a32", "#6c5046", "#8b685a", "#a58174", "#bfa59c", "#dbcdc7", "#f2efee"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#3b2c26", "tonalRamp": ["#2b2421", "#4e3a32", "#6d5146", "#8c685a", "#a58273", "#bfa69c", "#dbcdc7", "#f2efee"] }
+    },
+    "typographyMeta": {
+      "giant": { "displayName": "Giant", "purpose": "One monolith word per section, and the hero name." },
+      "wide": { "displayName": "Wide", "purpose": "Kickers, nav, list titles, tier names, emails (font-stretch 125%)." },
+      "label": { "displayName": "Label", "purpose": "Rail counters, tags, captions. Always uppercase." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs, 40-52ch, centred under poster headings." },
+      "garnish": { "displayName": "Garnish", "purpose": "Kana and kanji only; never load-bearing." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "CSS hover floods and underlines; matches the GSAP 'settle' ease." },
+      { "name": "ease-io", "value": "cubic-bezier(0.76, 0, 0.24, 1)", "purpose": "Hard wipes and unfolds; matches the GSAP 'cut' ease." },
+      { "name": "settle", "value": "CustomEase 0.16, 1, 0.3, 1", "purpose": "Long reveals (letters, rows, footer lines)." },
+      { "name": "cut", "value": "CustomEase 0.76, 0, 0.24, 1", "purpose": "Accordion unfolds and image wipes." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "767px" },
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cartouche Card",
+      "kind": "card",
+      "refersTo": "cartouche-card",
+      "description": "Notched fill inside a notched 1px outline; the base card for arts, tiers and profiles.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-in\"><p class=\"ds-card-title\">Web experiences</p><p class=\"ds-card-body\">Marketing sites, portfolios, launches.</p></div></div>",
+      "css": ".ds-card{padding:10px;border:1px solid color-mix(in oklab,#d8322a 55%,transparent);border-radius:2px;max-width:300px}.ds-card-in{background:#f7efe2;padding:28px 18px;text-align:center;--r:16px;-webkit-mask:radial-gradient(circle at 0 0,#0000 var(--r),#000 calc(var(--r) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 var(--r),#000 calc(var(--r) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 var(--r),#000 calc(var(--r) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--r),#000 calc(var(--r) + .5px)) bottom right/51% 51% no-repeat;mask:radial-gradient(circle at 0 0,#0000 var(--r),#000 calc(var(--r) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 var(--r),#000 calc(var(--r) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 var(--r),#000 calc(var(--r) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--r),#000 calc(var(--r) + .5px)) bottom right/51% 51% no-repeat}.ds-card-title{margin:0;font:850 1.25rem/1.02 'Archivo Variable',system-ui,sans-serif;font-stretch:125%;text-transform:uppercase;color:#d8322a}.ds-card-body{margin:12px 0 0;font:520 .95rem/1.55 'Archivo Variable',system-ui,sans-serif;color:#b8261e}"
+    },
+    {
+      "name": "Featured Tier",
+      "kind": "card",
+      "refersTo": "tier-featured",
+      "description": "The red variant of the cartouche card, used for the middle pricing tier.",
+      "html": "<div class=\"ds-tier\"><p class=\"ds-tier-name\">The Stronghold</p><p class=\"ds-tier-price\">from $4,500</p><p class=\"ds-tier-meta\">8-16 weeks</p></div>",
+      "css": ".ds-tier{background:#d8322a;color:#f7efe2;padding:40px 24px;text-align:center;max-width:280px;border-radius:14px 14px 14px 14px}.ds-tier-name{margin:0;font:850 1.3rem/1.02 'Archivo Variable',system-ui,sans-serif;font-stretch:125%;text-transform:uppercase}.ds-tier-price{margin:20px 0 0;font:400 3rem/.86 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.02em}.ds-tier-meta{margin:10px 0 0;font:750 .8125rem/1.2 'Archivo Variable',system-ui,sans-serif;font-stretch:112%;text-transform:uppercase}"
+    },
+    {
+      "name": "Solid Tag",
+      "kind": "chip",
+      "refersTo": "tag-solid",
+      "description": "Red block with paper uppercase label; names a role.",
+      "html": "<span class=\"ds-tag\">The strategist</span>",
+      "css": ".ds-tag{display:inline-block;background:#d8322a;color:#f7efe2;padding:6px 12px;font:750 .8125rem/1.2 'Archivo Variable',system-ui,sans-serif;font-stretch:112%;text-transform:uppercase;letter-spacing:.02em}"
+    },
+    {
+      "name": "Outline Chip",
+      "kind": "chip",
+      "refersTo": "chip-outline",
+      "description": "Pill with a hairline outline for list items inside cards.",
+      "html": "<span class=\"ds-chip\">Landing &amp; campaign sites</span>",
+      "css": ".ds-chip{display:inline-block;border:1px solid color-mix(in oklab,#d8322a 55%,transparent);border-radius:9999px;padding:6px 12px;color:#b8261e;font:750 .7rem/1.2 'Archivo Variable',system-ui,sans-serif;font-stretch:112%;text-transform:uppercase;letter-spacing:.02em}"
+    },
+    {
+      "name": "Accordion Row",
+      "kind": "custom",
+      "refersTo": "accordion-row",
+      "description": "Year and title ruled by hairlines; hover floods the row red from the bottom.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-row-yr\">2026</span><span class=\"ds-row-title\">The Consistent Academy</span><span class=\"ds-row-plus\" aria-hidden=\"true\"></span></button>",
+      "css": ".ds-row{position:relative;display:flex;align-items:center;gap:24px;width:100%;padding:22px 24px;border:0;border-top:1px solid color-mix(in oklab,#d8322a 55%,transparent);border-bottom:1px solid color-mix(in oklab,#d8322a 55%,transparent);background:linear-gradient(#d8322a,#d8322a) bottom/100% 0 no-repeat #f7efe2;color:#d8322a;text-align:left;cursor:pointer;transition:background-size .5s cubic-bezier(.16,1,.3,1),color .3s}.ds-row:hover,.ds-row:focus-visible{background-size:100% 100%;color:#f7efe2}.ds-row-yr,.ds-row-title{font:850 1.2rem/1.02 'Archivo Variable',system-ui,sans-serif;font-stretch:125%;text-transform:uppercase}.ds-row-title{flex:1}.ds-row-plus{position:relative;width:18px;height:18px}.ds-row-plus::before,.ds-row-plus::after{content:'';position:absolute;background:currentColor}.ds-row-plus::before{left:0;top:50%;width:100%;height:1.5px}.ds-row-plus::after{left:50%;top:0;height:100%;width:1.5px}"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "accordion-row",
+      "description": "Wide-weight link with an underline bar that scales in from the left.",
+      "html": "<a class=\"ds-nav\" href=\"#\">Work</a>",
+      "css": ".ds-nav{position:relative;color:#d8322a;text-decoration:none;font:850 1.5rem/1.02 'Archivo Variable',system-ui,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:-.015em}.ds-nav::after{content:'';position:absolute;left:0;right:0;bottom:-.2em;height:.12em;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.16,1,.3,1)}.ds-nav:hover::after,.ds-nav:focus-visible::after{transform:scaleX(1);transform-origin:left}.ds-nav:focus-visible{outline:2px solid #1f1714;outline-offset:3px}"
+    },
+    {
+      "name": "Seal CTA",
+      "kind": "custom",
+      "refersTo": "seal-cta",
+      "description": "The clan crest on a red disc; the single call to action.",
+      "html": "<a class=\"ds-seal\" href=\"#\" aria-label=\"Stamp it\"><svg viewBox=\"0 0 100 100\" width=\"80%\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"26\" fill=\"none\" stroke=\"#f7efe2\" stroke-width=\"6\"/><circle cx=\"50\" cy=\"50\" r=\"9\" fill=\"#f7efe2\"/></svg></a>",
+      "css": ".ds-seal{display:grid;place-items:center;width:140px;height:140px;border-radius:50%;background:#d8322a;transition:rotate .5s,scale .5s}.ds-seal:hover,.ds-seal:focus-visible{rotate:-8deg;scale:1.05}.ds-seal:focus-visible{outline:2px solid #1f1714;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Woodblock Poster",
+    "overview": "The whole site is one flat, hot-vermilion print. Everything is two-dimensional: a single red (shu) carries the big type, the fills and the art, a warm washi paper holds the quiet sections, and a warm brown-black ink draws the details. Depth is made the way a woodblock printer makes it: by switching the whole sheet between red-on-paper and paper-on-red, by overlapping plates, and by a fine film of print grain over the lot. The world is feudal Japan told by two pandas: Nakul, the red-plated general, and Siddhi, the shinobi, who suit up as you scroll. Japanese is garnish, never load-bearing; the site language is English only.",
+    "keyCharacteristics": [
+      "Flat 2D poster: one red, one paper, one ink; no shadows, no gradients on surfaces.",
+      "Scale as the hero: single words set at up to 16.5rem in Anton, with tiny wide labels beside them.",
+      "Print furniture: hairline margin rails with rotated counters, notched frames, a multiply-blended grain overlay.",
+      "Section tone flips between red and paper; the nav reads whichever it sits over.",
+      "Motion is the storytelling: pinned hero, letters rising from masks, wipes and floods.",
+      "Two distinct heroes of the story: the general and the shinobi, drawn as inline SVG."
+    ],
+    "rules": [
+      { "name": "The One Red Rule", "body": "There is exactly one red voice. Variants exist for legibility and shading, not as a second accent. No blues, greens or golds anywhere.", "section": "colors" },
+      { "name": "The Small-Text Rule", "body": "Small text on paper is shu-deep. Small text on red is paper, bold and uppercase. Never shu at body size on paper.", "section": "colors" },
+      { "name": "The Hairline Rule", "body": "Dividers are shu at 55% on paper and paper at 45% on red. They are 1px, always.", "section": "colors" },
+      { "name": "The Monolith Rule", "body": "One giant word per section, not two. If two things want to be giant, one of them is a Wide.", "section": "typography" },
+      { "name": "The Garnish Rule", "body": "Japanese characters never carry information a visitor needs.", "section": "typography" },
+      { "name": "The No-Shadow Rule", "body": "If something needs to feel lifted, change its colour or scale it, don't shade it.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep every surface flat: solid fills, 1px hairlines, concave notched corners.",
+      "Do set small text on red in paper, bold and uppercase; set small red text on paper in shu-deep (#b8261e).",
+      "Do give each section one giant Anton word and a small wide kicker above it.",
+      "Do draw the two founders as distinct warriors: Nakul the red-plated general with a crescent, Siddhi the black-and-red shinobi with a shuriken.",
+      "Do use the one clan crest (the panda mon) for logo, favicon, seal and curtain.",
+      "Do honour prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't add box-shadows, gradient surfaces, glassmorphism, or 3D transforms on surfaces.",
+      "Don't introduce a second hue.",
+      "Don't use rounded rectangles in the 4-12px range.",
+      "Don't write any Hindi or Marathi.",
+      "Don't present sample pricing as real."
+    ]
+  }
+}
