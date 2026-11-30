@@ -4,7 +4,7 @@ import { useId, type CSSProperties } from "react";
  * Flat 2D panda samurai, built as layered inline SVG so GSAP can "armor up"
  * each piece. Every animatable layer carries a `pw-*` class:
  *
- *   base   : pw-body pw-head pw-ears pw-patches pw-eyes pw-pupils pw-lids
+ *   base   : pw-body pw-head pw-ears pw-patches pw-eyes pw-pupils
  *            pw-nose pw-mouth pw-hat
  *   armour : pw-shikoro pw-do pw-sode-l pw-sode-r pw-kabuto pw-maedate
  *            pw-fuki pw-menpo pw-yodare
@@ -236,10 +236,6 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <circle cx="478" cy="542" r="11" fill={C.ink} />
             <circle cx="482" cy="537" r="3.2" fill={C.paper} />
           </g>
-        </g>
-        <g className="pw-lids" style={{ transformBox: "fill-box", transformOrigin: "50% 0%", transform: "scaleY(0)" }}>
-          <path d={EYE} fill={C.ink} />
-          <path d={EYE} fill={C.ink} transform={mirror} />
         </g>
       </g>
 

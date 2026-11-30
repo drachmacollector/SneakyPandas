@@ -81,7 +81,6 @@ export function Pact({ index }: { index: string }) {
             </li>
           ))}
         </ul>
-        <p className="t-body mt-4 text-center text-[0.85rem] text-shu-deep">{p.pricingCaveat}</p>
       </div>
 
       {/* seal */}

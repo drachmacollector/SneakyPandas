@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { JumpProvider } from "./lib/jump";
 import { scrollToTarget, startScroll } from "./lib/scroll";
 import { ScrollTrigger } from "./lib/gsap";
@@ -7,10 +7,17 @@ import { Cursor } from "./chrome/Cursor";
 import { Transition } from "./chrome/Transition";
 import { Footer } from "./chrome/Footer";
 import { Home } from "./pages/Home";
+import { LoadingScreen } from "./chrome/LoadingScreen";
 
 export default function App() {
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     startScroll();
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
     // fonts change line breaks → re-measure every trigger once they land,
     // then honour a deep link like /#nakul
     document.fonts?.ready.then(() => {
@@ -18,7 +25,9 @@ export default function App() {
       const h = window.location.hash;
       if (h && document.querySelector(h)) setTimeout(() => scrollToTarget(h, true), 300);
     });
-  }, []);
+  }, [loading]);
+
+  if (loading) return <LoadingScreen onComplete={() => setLoading(false)} />;
 
   return (
     <JumpProvider>

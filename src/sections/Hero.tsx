@@ -58,13 +58,6 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
         py(gsap.utils.clamp(-6, 6, ((e.clientY / window.innerHeight) * 2 - 1) * 6));
       };
       window.addEventListener("pointermove", onMove);
-      let blinkCall: gsap.core.Tween;
-      const blink = () => {
-        gsap.fromTo(q(".pw-lids"), { scaleY: 0 }, { scaleY: 1, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.in" });
-        blinkCall = gsap.delayedCall(gsap.utils.random(2.2, 5), blink);
-      };
-      blinkCall = gsap.delayedCall(2.4, blink);
-
       /* ── armour-up (outer layers only), scrubbed ───────────────── */
       const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) * 16 || 84;
       const mobile = () => window.innerWidth < 768;
@@ -108,7 +101,6 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
 
       return () => {
         window.removeEventListener("pointermove", onMove);
-        blinkCall?.kill();
       };
     },
     { scope: root },

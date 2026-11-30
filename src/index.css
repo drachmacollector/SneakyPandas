@@ -223,6 +223,113 @@
 .bd-overlap {
   margin-top: -70svh;
 }
+
+/* -- clan entrance --------------------------------------------------------- */
+html.is-loading,
+html.is-loading body {
+  overflow: hidden !important;
+}
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  color: var(--color-paper);
+  background: var(--color-shu);
+  isolation: isolate;
+}
+.loading-screen::before,
+.loading-screen::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+.loading-screen::before {
+  inset: 4.5vh var(--rail);
+  border-block: 1px solid color-mix(in oklab, var(--color-paper) 40%, transparent);
+}
+.loading-screen::after {
+  inset: 0;
+  opacity: 0.2;
+  background-image: repeating-linear-gradient(135deg, transparent 0 28px, rgb(31 23 20 / 0.16) 29px 30px);
+}
+.loading-seal {
+  position: absolute;
+  top: 7vh;
+  left: 50%;
+  display: grid;
+  width: clamp(2.75rem, 6vw, 4.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--color-paper) 72%, transparent);
+  color: var(--color-paper);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  transform: translateX(-50%) rotate(-8deg);
+}
+.loader-swing {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: clamp(190px, 34vw, 450px);
+  margin-left: calc(clamp(190px, 34vw, 450px) / -2);
+  transform-origin: 50% 8.33%;
+  will-change: transform;
+}
+.loader-ropes {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.loader-ropes path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loader-rope-shadow {
+  stroke: var(--color-ink);
+  stroke-width: 11;
+}
+.loader-rope-core {
+  stroke: var(--color-paper);
+  stroke-width: 6;
+}
+.loader-rope-fleck {
+  stroke: var(--color-shu-dark);
+  stroke-width: 2;
+  stroke-dasharray: 2 11;
+}
+.loader-warrior {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 0 rgb(31 23 20 / 0.14));
+}
+.loading-caption {
+  position: absolute;
+  bottom: 7vh;
+  left: 50%;
+  padding-top: 0.8rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-paper) 55%, transparent);
+  color: var(--color-paper);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+@media (max-width: 767px) {
+  .loading-screen::before { inset-inline: 1rem; }
+  .loader-swing {
+    width: min(46vw, 250px);
+    margin-left: calc(min(46vw, 250px) / -2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bd-overlap {
     margin-top: 0;
