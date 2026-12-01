@@ -1,5 +1,6 @@
 // Dev-only art sheet: every panda bare + armoured, and the logo. Not built.
 import { createRoot } from "react-dom/client";
+// @ts-expect-error CSS is loaded by the bundler.
 import "../src/index.css";
 import { PandaWarrior } from "../src/art/PandaWarrior";
 import { Mon } from "../src/art/Mon";
