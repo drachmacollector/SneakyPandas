@@ -31,21 +31,23 @@ export const home = {
     railLeft: "The studio",
     railRight: "A two-panda web studio",
   },
-  biodata: {
-    rail: "Biodata",
+  about: {
+    rail: "Who we are",
+    railRight: "SneakyPandas",
     crest: "[ Crest of the panda clan ]",
-    stats: [
-      { label: "Position", value: "Web studio of two" },
+    head: "SneakyPandas is Nakul and Siddhi: two developers who treat every website like a story worth unrolling",
+    body: [
+      "We are a web studio of two, working since 2025 and based, in every way that matters, in the browser. Nakul plans and builds the architecture; Siddhi sweats the interaction and the polish. Every project gets both of us, start to finish: two pandas, no juniors, no handoffs.",
+      "We work across four arts: web experiences, web apps and platforms, commerce and CMS, and motion and brand systems. The aim is the same on all of them: sites you scroll twice.",
+    ],
+    facts: [
+      { label: "Studio", value: "Web studio of two" },
       { label: "Active", value: "2025", value2: "Now" },
-      { label: "Capital", value: "The browser" },
+      { label: "Home", value: "The browser" },
       { label: "Crew", value: "2 pandas, 0 juniors" },
       { label: "Disciplines", value: "4 arts" },
       { label: "Legacy", value: "Sites you scroll twice" },
     ] as Stat[],
-  },
-  statement: {
-    rail: "Introduction",
-    head: "SneakyPandas is Nakul and Siddhi — two developers who treat every website like a story worth unrolling",
   },
   territory: {
     rail: "Capital / Base",

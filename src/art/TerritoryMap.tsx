@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { gsap, useGSAP, prefersReduced } from "../lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, prefersReduced } from "../lib/gsap";
 
 /**
  * A made-up "province map" of the web, drawn as Voronoi cells around a
@@ -107,14 +107,23 @@ export function TerritoryMap({ regions, capital, className = "" }: { regions: st
         .from(q(".tm-label"), { opacity: 0, y: 8, duration: 0.5, stagger: 0.03 }, 0.6)
         .from(q(".tm-castle"), { y: 30, opacity: 0, duration: 0.7, ease: "back.out(2)" }, 0.4);
 
-      // radar ping from the capital, forever (paused off-screen)
-      const ping = gsap.timeline({ repeat: -1, repeatDelay: 0.4, paused: true });
+      // radar ping from the dojo icon. The circles are centred on the icon
+      // in the SVG itself and grow by their radius (no transforms), so they
+      // can never drift off the centre
+      const R = 170;
+      const ping = gsap.timeline({ repeat: -1, repeatDelay: 0.5, paused: true });
       ping
-        .fromTo(q(".tm-disc"), { scale: 0, opacity: 1 }, { scale: 1, duration: 1.1, ease: "power3.out", svgOrigin: `${cap[0]} ${cap[1]}` })
-        .to(q(".tm-disc"), { opacity: 0, duration: 0.5 }, ">-0.1")
-        .fromTo(q(".tm-ring"), { scale: 0.55, opacity: 1 }, { scale: 1.35, opacity: 0, duration: 1.6, ease: "power2.out", svgOrigin: `${cap[0]} ${cap[1]}` }, 0.9);
+        .fromTo(q(".tm-disc"), { attr: { r: 0 }, opacity: 0.32 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
+        .fromTo(q(".tm-ring"), { attr: { r: 0 }, opacity: 0.9 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
+        .fromTo(q(".tm-ring2"), { attr: { r: 0 }, opacity: 0.9 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0.5);
+      ScrollTrigger.create({
+        trigger: ref.current,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => (self.isActive && tl.progress() === 1 ? ping.play() : ping.pause()),
+      });
       tl.eventCallback("onComplete", () => {
-        ping.play();
+        if (ScrollTrigger.isInViewport(ref.current as Element)) ping.play();
       });
     },
     { scope: ref, dependencies: [cells] },
@@ -141,8 +150,9 @@ export function TerritoryMap({ regions, capital, className = "" }: { regions: st
       {cells.map((c, i) => (
         <path key={`e${i}`} className="tm-edge" d={c.d} fill="none" stroke="var(--color-paper)" strokeOpacity="0.5" strokeWidth="1.6" strokeLinejoin="round" />
       ))}
-      <circle className="tm-disc" cx={cap[0]} cy={cap[1]} r="150" fill="var(--color-paper)" opacity="0" />
-      <circle className="tm-ring" cx={cap[0]} cy={cap[1]} r="150" fill="none" stroke="var(--color-paper)" strokeWidth="10" opacity="0" />
+      <circle className="tm-disc" cx={cap[0]} cy={cap[1]} r="0" fill="var(--color-paper)" opacity="0" />
+      <circle className="tm-ring" cx={cap[0]} cy={cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
+      <circle className="tm-ring2" cx={cap[0]} cy={cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
       {cells.map((c, i) =>
         c.name && !c.isCap ? (
           <text
@@ -158,11 +168,11 @@ export function TerritoryMap({ regions, capital, className = "" }: { regions: st
           </text>
         ) : null,
       )}
-      <g className="tm-castle" transform={`translate(${cap[0]} ${cap[1] - 14})`}>
+      <g className="tm-castle" transform={`translate(${cap[0]} ${cap[1] + 12})`}>
         <path d="M-30 -22 L30 -22 L20 -32 L-20 -32 Z M-24 -10 L24 -10 L16 -20 L-16 -20 Z M-18 2 L18 2 L12 -8 L-12 -8 Z" fill="var(--color-shu)" />
         <rect x="-10" y="2" width="20" height="14" fill="var(--color-shu)" />
         <rect x="-3" y="-40" width="6" height="8" fill="var(--color-shu)" />
-        <text className="t-label" y="40" textAnchor="middle" fill="var(--color-shu)" style={{ fontSize: 14 }}>
+        <text className="t-label" y="38" textAnchor="middle" fill="var(--color-shu)" style={{ fontSize: 14 }}>
           {capital}
         </text>
       </g>

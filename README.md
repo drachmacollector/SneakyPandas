@@ -8,19 +8,18 @@ The visual system lives in [DESIGN.md](DESIGN.md). Read it before changing how a
 
 ## The page
 
-One route, eleven beats, numbered `01 / 09` to `09 / 09` in the margin rails:
+One route, ten beats, numbered `01 / 08` to `08 / 08` in the margin rails:
 
 1. **Hero**: a pinned title card; the panda suits up while you scroll
-2. **Biodata**: the studio's stat sheet, sliding up over the hero
-3. **Statement**: who we are, in one line
-4. **Base**: a territory map of the kinds of site we build
-5. **Arts**: the four disciplines
-6. **Marquee**: giant type thrown by scroll speed
-7. **Conquests**: the work, as an accordion (two live sites, the rest labelled concept pieces)
-8. **Way**: the five-step process
-9. **Masters**: Nakul and Siddhi, side by side; hover suits one up, click opens a short profile
-10. **Pact**: sample pricing tiers, the contact seal, FAQ
-11. **Footer**: emails and LinkedIn links
+2. **About**: the clan crest beside a brief on who we are and the studio's facts, sliding up over the hero
+3. **Base**: a territory map of the kinds of site we build
+4. **Arts**: the four disciplines
+5. **Marquee**: giant type thrown by scroll speed
+6. **Conquests**: the work, as an accordion (two live sites, the rest labelled concept pieces)
+7. **Way**: the five-step process
+8. **Masters**: Nakul and Siddhi, side by side; hover suits one up, click opens a short profile
+9. **Pact**: sample pricing tiers, the contact seal, FAQ
+10. **Footer**: emails and LinkedIn links
 
 Founder profiles are part of the same page and deep-link as `/#nakul` and `/#siddhi`.
 

@@ -103,14 +103,14 @@ components:
 
 The whole site is one flat, hot-vermilion print. Everything is two-dimensional: a single red (`shu`) carries the big type, the fills and the art, a warm washi paper holds the quiet sections, and a warm brown-black ink draws the details. Nothing has a drop shadow, a gradient surface or a 3D transform. Depth is made the way a woodblock printer makes it: by switching the whole sheet between red-on-paper and paper-on-red, by overlapping plates, and by a fine film of print grain over the lot.
 
-The world is feudal Japan told by two pandas. **SneakyPandas** is the clan, and its crest (a panda mon) is the one logo, used as the biodata crest, the contact seal, the favicon and the page-transition stamp. The two founders are its warriors. **Nakul, "the strategist",** is the general: red lacquer plates over black, a tall helmet crowned with a sweeping crescent, a moon mon. **Siddhi, "the mischief",** is the shinobi: ink-black kit, a red hood and scarf with streaming tails, a shuriken pinned to the brow, a sakura mon. Both begin bare-headed in a straw hat and *suit up*: hat lifts off, neck guard drops, helmet lands, crest blooms, mask clicks on, plates swing in. The hero scrubs this across a long pinned scroll, and the Meet the Masters cards replay it on hover.
+The world is feudal Japan told by two pandas. **SneakyPandas** is the clan, and its crest (a panda mon) is the one logo, used as the About crest, the contact seal, the favicon and the page-transition stamp. The two founders are its warriors. **Nakul, "the strategist",** is the general: red lacquer plates over black, a tall helmet crowned with a sweeping crescent, a moon mon. **Siddhi, "the mischief",** is the shinobi: ink-black kit, a red hood and scarf with streaming tails, a shuriken pinned to the brow, a sakura mon. Both begin bare-headed in a straw hat and *suit up*: hat lifts off, neck guard drops, helmet lands, crest blooms, mask clicks on, plates swing in. The hero scrubs this across a long pinned scroll, and the Meet the Masters cards replay it on hover.
 
 Japanese is garnish, never load-bearing. Katakana sits under names, one-stroke kanji number the five steps of the Way, and a curtain stamp carries a two-character mark. All of it is redundant with English that carries the real meaning. The language of the site is English only.
 
 **Key Characteristics:**
 - Flat 2D poster: one red, one paper, one ink; no shadows, no gradients on surfaces.
 - Scale as the hero: single words set at up to 16.5rem in Anton, with tiny wide labels beside them.
-- Print furniture: hairline margin rails with rotated "02 / 09" counters, notched (concave-cornered) frames, a multiply-blended grain overlay.
+- Print furniture: hairline margin rails with rotated "02 / 08" counters, notched (concave-cornered) frames, a multiply-blended grain overlay.
 - Section tone flips between red and paper; the nav reads whichever it sits over.
 - Motion is the storytelling: pinned hero, letters rising from masks, wipes and floods, never decoration for its own sake.
 - Two distinct heroes of the story: the general and the shinobi, drawn as inline SVG.
@@ -162,9 +162,9 @@ A one-hue palette. Red does all the shouting; the neutrals are warm, never grey 
 
 ## Layout
 
-Every section is a **frame**: a three-column grid `[rail | body | rail]` where the rails are `clamp(3.25rem, 8vw, 7.25rem)` wide, separated from the body by 1px hairlines. Rotated rail labels sit in them: a counter like "05 / 09" near the top and the chapter name lower down, riding sticky so they travel with the viewport and clip to their own section. Below 768px the rails and their labels vanish and the body takes the full width (rail = 0).
+Every section is a **frame**: a three-column grid `[rail | body | rail]` where the rails are `clamp(3.25rem, 8vw, 7.25rem)` wide, separated from the body by 1px hairlines. Rotated rail labels sit in them: a counter like "05 / 08" near the top and the chapter name lower down, riding sticky so they travel with the viewport and clip to their own section. Below 768px the rails and their labels vanish and the body takes the full width (rail = 0).
 
-Sections alternate between paper and red ground, and the order is the story: Hero (pinned), Biodata, Statement, Base (territory map), Arts, Marquee, Conquests (work), Way, Masters, Pact (pricing, seal, FAQ), Footer. Content is centred on a poster axis rather than left-aligned; cards in the Arts grid stagger vertically in alternating columns. Vertical rhythm is generous: `clamp(4rem, 12vh, 8rem)` of padding around major blocks and ~`clamp(2.5rem, 7vh, 4.5rem)` between a title and what it introduces.
+Sections alternate between paper and red ground, and the order is the story: Hero (pinned), About, Base (territory map), Arts, Marquee, Conquests (work), Way, Masters, Pact (pricing, seal, FAQ), Footer. Content is centred on a poster axis rather than left-aligned; cards in the Arts grid stagger vertically in alternating columns. Vertical rhythm is generous: `clamp(4rem, 12vh, 8rem)` of padding around major blocks and ~`clamp(2.5rem, 7vh, 4.5rem)` between a title and what it introduces.
 
 The nav is a fixed three-up bar (Menu, Work, Contact) 5.25rem tall (4rem on mobile). It shows over anything, takes the section's tone (paper text over red, red on paper), tucks away when scrolling down and returns on scroll up. The Menu opens a full-screen overlay of three cards (studio, Nakul, Siddhi) that glide to their targets.
 
@@ -175,7 +175,7 @@ Founder detail lives in the single page, not on its own routes: `/#nakul` and `/
 **Flat by default, and flat all the way down.** There are no box-shadows anywhere in the system. Depth is conveyed by:
 
 1. **Tone flips**: the whole section switches between red and paper.
-2. **Overlap**: the Biodata sheet slides up over the still-pinned hero (a `-70svh` margin overlap).
+2. **Overlap**: the About sheet slides up over the still-pinned hero (a `-70svh` margin overlap).
 3. **Print grain**: a fixed, `multiply`-blended fractal-noise layer at 13% opacity over the entire page, so flat fills feel inked rather than rendered.
 4. **The curtain**: a red panel wipes up over the page during jump navigation with the clan crest spinning in, a stage change rather than a surface.
 
@@ -223,7 +223,7 @@ Two counter-running rows of giant type, with velocity-driven speed and skew from
 Two flat inline-SVG pandas side by side. Nakul wears red lacquer plates over black, a tall helmet with a crescent, the moon mon; Siddhi wears black shinobi kit, red hood and scarf tails, a shuriken, the sakura mon. Hover suits up the armour in one soft, overlapping timeline; click opens a short profile (photo in a red circular lens, greyscale and multiplied onto red until hovered) with name, kana, role tag, one-line head, strengths and contact links.
 
 ### Hero Panda (signature)
-Pinned title card. The name climbs out of masks on load; on scroll the name eases up and out, the panda grows and suits up piece by piece, then the Biodata sheet slides over. Every animated element has an outer layer owned by scroll and an inner layer owned by the entrance so they never fight.
+Pinned title card. The name climbs out of masks on load; on scroll the name eases up and out, the panda grows and suits up piece by piece, then the About sheet slides over. Every animated element has an outer layer owned by scroll and an inner layer owned by the entrance so they never fight.
 
 ## Do's and Don'ts
 
@@ -231,7 +231,7 @@ Pinned title card. The name climbs out of masks on load; on scroll the name ease
 - **Do** keep every surface flat: solid fills, 1px hairlines, concave notched corners.
 - **Do** set small text on red in paper, bold and uppercase; set small red text on paper in `shu-deep` (`#b8261e`).
 - **Do** give each section one giant Anton word and a small wide kicker above it.
-- **Do** use the 3-column frame (rails + body) with hairlines, rotated labels and "NN / 09" counters for every section.
+- **Do** use the 3-column frame (rails + body) with hairlines, rotated labels and "NN / 08" counters for every section.
 - **Do** draw the two founders as distinct warriors: Nakul the red-plated general with a crescent, Siddhi the black-and-red shinobi with a shuriken. Never swap or merge their kit.
 - **Do** use the one clan crest (the panda mon) for logo, favicon, seal and curtain.
 - **Do** keep type, photo and sample-price swaps in single files: `src/styles/fonts.css`, `src/config/site.ts`, `src/data/pricing.ts`.

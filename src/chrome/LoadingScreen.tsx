@@ -2,12 +2,17 @@ import { useRef } from "react";
 import { SwingPanda } from "../art/SwingPanda";
 import { gsap, prefersReduced, useGSAP } from "../lib/gsap";
 
-type Props = { onComplete: () => void };
+type Props = {
+  /** the page may mount underneath now; the red screen is still covering it */
+  onReveal: () => void;
+  /** the loader has finished fading and can be removed */
+  onComplete: () => void;
+};
 
 const START_ANGLE = 72;
 
 /** A short pendulum entrance before the page and its scroll choreography mount. */
-export function LoadingScreen({ onComplete }: Props) {
+export function LoadingScreen({ onReveal, onComplete }: Props) {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -16,8 +21,13 @@ export function LoadingScreen({ onComplete }: Props) {
       if (!el) return;
 
       document.documentElement.classList.add("is-loading");
-      if (prefersReduced()) {
+      const reveal = () => {
         document.documentElement.classList.remove("is-loading");
+        window.scrollTo(0, 0);
+        onReveal();
+      };
+      if (prefersReduced()) {
+        reveal();
         onComplete();
         return;
       }
@@ -99,11 +109,7 @@ export function LoadingScreen({ onComplete }: Props) {
       const updateSecond = () => renderSwing(secondPass.value, true, 0.92, 1.22);
       updateFirst();
 
-      const finish = () => {
-        document.documentElement.classList.remove("is-loading");
-        onComplete();
-      };
-      const tl = gsap.timeline({ onComplete: finish });
+      const tl = gsap.timeline({ onComplete });
 
       // Each pass is one pendulum sweep. The pauses at the end let the bodies
       // rebound gently before the larger return sweep crosses the screen.
@@ -122,9 +128,14 @@ export function LoadingScreen({ onComplete }: Props) {
           duration: 0.9,
           ease: "power2.in",
         }, "<")
-        .to(el, { clipPath: "inset(0 0 100% 0)", duration: 0.58, ease: "cut" }, "-=0.24");
+        // The screen stays red: the page mounts underneath it (the hero is the
+        // same red), gets a beat to settle so mounting can't stutter the fade,
+        // then the loader's furniture dissolves into the hero instead of
+        // wiping away to the white page.
+        .call(reveal)
+        .to(el, { opacity: 0, duration: 0.9, ease: "sine.inOut" }, "+=0.35");
     },
-    { scope: root, dependencies: [onComplete] },
+    { scope: root, dependencies: [onReveal, onComplete] },
   );
 
   return (
