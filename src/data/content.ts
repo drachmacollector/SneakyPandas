@@ -50,10 +50,10 @@ export const home = {
     ] as Stat[],
   },
   territory: {
-    rail: "Capital / Base",
-    railRight: "The browser",
-    head: "We set up camp in the browser and never left",
-    body: "Two pandas, one dojo, every time zone. We take a small number of projects and give each one both of our full attention: no juniors, no handoffs, no “the team will get back to you.” We are the team.",
+    rail: "What you get",
+    railRight: "Two pandas, one dojo",
+    head: "Both of us on every build, and the keys are yours",
+    body: "Four to eight weeks for a landmark site, a fixed quote after one conversation, thirty days of care after launch. You own the code, the files and the hosting, and it is built for Core Web Vitals and WCAG 2.2 AA.",
     capital: "Dojo",
     regions: [
       "Landing",
