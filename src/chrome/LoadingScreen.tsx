@@ -1,161 +1,125 @@
 import { useRef } from "react";
-import { SwingPanda } from "../art/SwingPanda";
+import { BEATS, drawScene } from "../art/swing/scene";
+import type { Inks } from "../art/swing/panda";
+import { enter } from "../lib/entrance";
 import { gsap, prefersReduced, useGSAP } from "../lib/gsap";
 
 type Props = {
-  /** the page may mount underneath now; the red screen is still covering it */
-  onReveal: () => void;
-  /** the loader has finished fading and can be removed */
+  /** the pandas have cleared the screen and the loader can be removed */
   onComplete: () => void;
 };
 
-const START_ANGLE = 72;
-
-/** A short pendulum entrance before the page and its scroll choreography mount. */
-export function LoadingScreen({ onReveal, onComplete }: Props) {
+/**
+ * The two founders swing in on ropes, pass each other, then swing back at the
+ * viewer until they fill the screen. The landing page is already mounted
+ * underneath: while they cover it the red ground is taken away, so when they
+ * part it is the real hero that opens up between them.
+ */
+export function LoadingScreen({ onComplete }: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const ground = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
 
   useGSAP(
-    () => {
-      const el = root.current;
-      if (!el) return;
+    (_, contextSafe) => {
+      const el = canvas.current;
+      // A CPU-backed canvas on purpose. Every curve here is new every frame, so
+      // the GPU has nothing to cache, and feeding it this much fresh path
+      // geometry at phone size reproducibly crashed Chrome's GPU process
+      // (blank canvas, half-second stall).
+      const ctx = el?.getContext("2d", { willReadFrequently: true });
+      window.scrollTo(0, 0);
 
-      document.documentElement.classList.add("is-loading");
-      const reveal = () => {
-        document.documentElement.classList.remove("is-loading");
-        window.scrollTo(0, 0);
-        onReveal();
-      };
-      if (prefersReduced()) {
-        reveal();
+      if (prefersReduced() || !el || !ctx) {
+        enter();
         onComplete();
         return;
       }
 
-      const pandas = [
-        el.querySelector<HTMLElement>(".loader-panda-left"),
-        el.querySelector<HTMLElement>(".loader-panda-right"),
-      ];
-      const ropes = [
-        el.querySelectorAll<SVGPathElement>(".loader-rope-left"),
-        el.querySelectorAll<SVGPathElement>(".loader-rope-right"),
-      ];
-      if (pandas.some((panda) => !panda) || ropes.some((paths) => paths.length === 0)) return;
-
-      const layout = () => {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        const length = width * 0.35;
-        const anchorInset = width * 0.23;
-        const crossingAngle = Math.asin((width * 0.27) / length);
-        return {
-          width,
-          length,
-          anchorInset,
-          anchorY: height * 0.16 - length * Math.cos(crossingAngle),
-        };
+      const css = getComputedStyle(document.documentElement);
+      const token = (name: string) => css.getPropertyValue(`--color-${name}`).trim();
+      const ink: Inks = {
+        shu: token("shu"),
+        shuDark: token("shu-dark"),
+        blush: token("blush"),
+        paper: token("paper"),
+        ink: token("ink"),
+        inkSoft: token("ink-soft"),
       };
 
-      const renderSwing = (progress: number, returning: boolean, fromScale: number, toScale: number) => {
-        const { width, length, anchorInset, anchorY } = layout();
-        const angle = returning
-          ? START_ANGLE - progress * START_ANGLE * 2
-          : -START_ANGLE + progress * START_ANGLE * 2;
-        const bounce = Math.sin(progress * Math.PI * 2);
+      gsap.set(".loader-sun", { scale: 0 });
+      gsap.set(".loading-caption-in", { yPercent: 110 });
 
-        pandas.forEach((panda, index) => {
-          if (!panda) return;
-          const side = index === 0 ? 1 : -1;
-          const radians = (angle * side * Math.PI) / 180;
-          const anchorX = index === 0 ? anchorInset : width - anchorInset;
-          const endX = anchorX + length * Math.sin(radians);
-          const endY = anchorY + length * Math.cos(radians);
-          const scale = gsap.utils.interpolate(fromScale, toScale, progress);
-          const stretch = bounce * 0.035;
-          const sway = Math.sin(progress * Math.PI * 2) * 5;
-          const gripY = panda.offsetHeight * (45 / 540);
+      let clock = 0;
+      let covered = false;
+      const tick = (_time: number, delta: number) => {
+        // a dropped frame slows the swing for a moment rather than skipping it
+        clock += Math.min(delta, 34) / 1000;
+        const w = el.clientWidth;
+        const h = el.clientHeight;
+        // sharp on dense screens, within a pixel budget a frame can afford; the
+        // final rush is a full-screen blur of motion, so it gets by on less
+        const budget = clock < BEATS.cover - 0.3 ? 2.4e6 : 0.9e6;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (w * h)));
+        const [pw, ph] = [Math.round(w * dpr), Math.round(h * dpr)];
+        if (el.width !== pw || el.height !== ph) {
+          el.width = pw;
+          el.height = ph;
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, pw, ph);
+        ctx.setTransform(pw / w, 0, 0, ph / h, 0, 0);
+        drawScene(ctx, w, h, clock, ink);
 
-          gsap.set(panda, {
-            x: endX - width / 2,
-            y: endY - gripY,
-            rotation: radians * 12 + sway,
-            scaleX: scale * (1 + stretch),
-            scaleY: scale * (1 - stretch),
-          });
-          const legKick = bounce * 25;
-          const leftLeg = panda.querySelector(".swing-leg-left");
-          const rightLeg = panda.querySelector(".swing-leg-right");
-          const head = panda.querySelector(".swing-panda-head");
-          if (leftLeg) gsap.set(leftLeg, { rotation: -10 - legKick, svgOrigin: "164 392" });
-          if (rightLeg) gsap.set(rightLeg, { rotation: 10 + legKick, svgOrigin: "236 392" });
-          if (head) gsap.set(head, { rotation: -radians * 4 - sway * 0.35, svgOrigin: "200 184" });
-
-          const ropePaths = ropes[index];
-          const dx = endX - anchorX;
-          const dy = endY - anchorY;
-          const distance = Math.hypot(dx, dy) || 1;
-          const normalX = -dy / distance;
-          const normalY = dx / distance;
-          const curve = Math.sin(progress * Math.PI) * 46 * side * (returning ? -1 : 1);
-          const controlX = (anchorX + endX) / 2 + normalX * curve;
-          const controlY = (anchorY + endY) / 2 + normalY * curve;
-          ropePaths.forEach((rope) => rope.setAttribute("d", `M ${anchorX} ${anchorY} Q ${controlX} ${controlY} ${endX} ${endY}`));
-        });
+        if (!covered && clock >= BEATS.cover) {
+          covered = true;
+          gsap.set(ground.current, { autoAlpha: 0 });
+          enter();
+        }
+        if (clock >= BEATS.clear) {
+          gsap.ticker.remove(tick);
+          onComplete();
+        }
       };
 
-      const firstPass = { value: 0 };
-      const secondPass = { value: 0 };
-      const updateFirst = () => renderSwing(firstPass.value, false, 0.68, 0.94);
-      const updateSecond = () => renderSwing(secondPass.value, true, 0.92, 1.22);
-      updateFirst();
+      const start = contextSafe!(() => {
+        gsap
+          .timeline()
+          .to(".loader-sun", { scale: 1, duration: 1.3, ease: "settle" })
+          .to(".loading-caption-in", { yPercent: 0, duration: 0.8, ease: "settle" }, 0.25)
+          .to(".loader-sun", { scale: 1.35, duration: BEATS.cover - 1.3, ease: "sine.in" }, 1.3);
+        gsap.ticker.add(tick);
+      });
 
-      const tl = gsap.timeline({ onComplete });
+      // let the page underneath mount, load its fonts and paint before the
+      // first swing, so its work never lands in the middle of the animation
+      let live = true;
+      const settled = Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]);
+      settled.then(() => requestAnimationFrame(() => requestAnimationFrame(() => live && start())));
 
-      // Each pass is one pendulum sweep. The pauses at the end let the bodies
-      // rebound gently before the larger return sweep crosses the screen.
-      tl.to(firstPass, { value: 1, duration: 1.9, ease: "sine.inOut", onUpdate: updateFirst })
-        .to(firstPass, { value: 0.91, duration: 0.2, ease: "power2.out", onUpdate: updateFirst })
-        .to(firstPass, { value: 1, duration: 0.2, ease: "power2.in", onUpdate: updateFirst })
-        .set(secondPass, { value: 0 }, "-=0.001")
-        .call(updateSecond)
-        .to(secondPass, { value: 1, duration: 2, ease: "sine.inOut", onUpdate: updateSecond })
-        .to(el.querySelector(".loader-ropes"), { opacity: 0, duration: 0.24 }, ">-0.05")
-        .to(pandas, {
-          x: (index) => (index === 0 ? -window.innerWidth * 1.15 : window.innerWidth * 1.15),
-          y: () => -window.innerHeight * 1.25,
-          rotation: (index) => (index === 0 ? -720 : 720),
-          scale: 1.28,
-          duration: 0.9,
-          ease: "power2.in",
-        }, "<")
-        // The screen stays red: the page mounts underneath it (the hero is the
-        // same red), gets a beat to settle so mounting can't stutter the fade,
-        // then the loader's furniture dissolves into the hero instead of
-        // wiping away to the white page.
-        .call(reveal)
-        .to(el, { opacity: 0, duration: 0.9, ease: "sine.inOut" }, "+=0.35");
+      return () => {
+        live = false;
+        gsap.ticker.remove(tick);
+      };
     },
-    { scope: root, dependencies: [onReveal, onComplete] },
+    { scope: root, dependencies: [onComplete] },
   );
 
   return (
     <div ref={root} className="loading-screen" role="status" aria-label="The SneakyPandas are arriving">
-      <span className="loading-seal t-jp" aria-hidden="true">忍</span>
-      <svg className="loader-ropes" aria-hidden="true">
-        <path className="loader-rope-shadow loader-rope-left" />
-        <path className="loader-rope-shadow loader-rope-right" />
-        <path className="loader-rope-core loader-rope-left" />
-        <path className="loader-rope-core loader-rope-right" />
-        <path className="loader-rope-fleck loader-rope-left" />
-        <path className="loader-rope-fleck loader-rope-right" />
-      </svg>
-      <div className="loader-swing loader-panda-left" aria-hidden="true">
-        <SwingPanda className="loader-warrior" />
+      <div ref={ground} className="loader-ground" aria-hidden="true">
+        <div className="loader-sun" />
+        {/* the hero's own margin rules, in the same place */}
+        <div className="frame on-red absolute inset-0">
+          <div className="rail" />
+          <div />
+          <div className="rail" />
+        </div>
+        <p className="loading-caption split-mask t-label">
+          <span className="loading-caption-in block">The clan arrives</span>
+        </p>
       </div>
-      <div className="loader-swing loader-panda-right" aria-hidden="true">
-        <SwingPanda className="loader-warrior" />
-      </div>
-      <p className="loading-caption t-label" aria-hidden="true">THE CLAN ARRIVES</p>
+      <canvas ref={canvas} className="loader-stage" aria-hidden="true" />
     </div>
   );
 }

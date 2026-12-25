@@ -222,6 +222,9 @@ Two counter-running rows of giant type, with velocity-driven speed and skew from
 ### Founder Avatars (signature)
 Two flat inline-SVG pandas side by side. Nakul wears red lacquer plates over black, a tall helmet with a crescent, the moon mon; Siddhi wears black shinobi kit, red hood and scarf tails, a shuriken, the sakura mon. Hover suits up the armour in one soft, overlapping timeline; click opens a short profile (photo in a red circular lens, greyscale and multiplied onto red until hovered) with name, kana, role tag, one-line head, strengths and contact links.
 
+### Clan Entrance (loader, signature)
+Nakul and Siddhi swing in one-handed on two ropes, almost touch paws, cross, then swing back at the viewer until they fill the screen and part like a curtain onto the hero, which is already mounted underneath. They wear the clan face (`src/art/pandaPaths.ts`) but are the site's one *furry* drawing: combed, tufted edges that stream with the swing, no kimono. Nakul keeps the court hat, moustache and sash; Siddhi the headband, grin and scarf. Still flat: solid fills, no shadows. `src/art/swing/scene.ts` holds the choreography (`BEATS`), `panda.ts` the drawing; both are pure functions of time, so `/dev/swing.html` can print any moment as a contact sheet. Reduced motion skips it.
+
 ### Hero Panda (signature)
 Pinned title card. The name climbs out of masks on load; on scroll the name eases up and out, the panda grows and suits up piece by piece, then the About sheet slides over. Every animated element has an outer layer owned by scroll and an inner layer owned by the entrance so they never fight.
 

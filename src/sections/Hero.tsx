@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { gsap, useGSAP, prefersReduced } from "../lib/gsap";
 import { PandaWarrior, type PandaVariant } from "../art/PandaWarrior";
 import { Petals } from "../art/Petals";
+import { whenEntered } from "../lib/entrance";
 
 type Props = {
   kana: string;
@@ -40,15 +41,17 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
       }
 
       /* ── entrance (inner layers only) ─────────────────────────── */
-      gsap
-        .timeline({ delay: 0.3 })
+      // held until the loader's pandas part in front of it
+      const entrance = gsap
+        .timeline({ paused: true })
         .set(q(".hero-intro"), { opacity: 1 })
         .from(q(".hero-kana-in"), { yPercent: 110, duration: 0.9, ease: "settle" })
         .from(q(".hero-line-1 .hc-in"), { yPercent: 110, duration: 1.1, ease: "settle", stagger: 0.05 }, 0.1)
         .from(q(".hero-line-2 .hc-in"), { yPercent: 110, duration: 1.1, ease: "settle", stagger: 0.05 }, 0.24)
         .from(q(".hero-char-in"), { yPercent: 38, duration: 1.5, ease: "expo.out" }, 0.3)
         .from(q(".pw-hat-in"), { y: -120, opacity: 0, duration: 0.9, ease: "back.out(1.8)" }, 0.85)
-        .from(q(".hero-rail"), { opacity: 0, duration: 0.9 }, 0.5);
+        .from(q(".hero-rail .rail-text"), { opacity: 0, duration: 0.9 }, 0.5);
+      const cancelEntrance = whenEntered(() => entrance.play());
 
       /* ── eyes: follow the pointer, blink now and then ───────────── */
       const px = gsap.quickTo(pupils, "x", { duration: 0.6, ease: "power3" });
@@ -100,6 +103,7 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
         .to({}, { duration: 0.1 });
 
       return () => {
+        cancelEntrance();
         window.removeEventListener("pointermove", onMove);
       };
     },
