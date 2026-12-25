@@ -1,15 +1,17 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReduced } from "../lib/gsap";
+import type { Stat } from "../data/content";
 
 /**
- * A made-up "province map" of the web, drawn as Voronoi cells around a
- * jittered grid. The capital (our dojo) is the paper-white cell with a
- * radar ping; the rest are the territories we build in.
+ * A made-up province map, drawn as Voronoi cells around a jittered grid. The
+ * capital (our dojo) is the paper-white cell with a radar ping; every other
+ * province carries one fact about the studio.
+ *
+ * The map is drawn to the exact size of its box, never cropped or stretched,
+ * and re-cut into 2, 3 or 4 columns to suit it, so every fact always shows.
  */
 type Pt = [number, number];
-
-const W = 600;
-const H = 760;
+type Size = { w: number; h: number };
 
 function rng(seed: number) {
   return () => {
@@ -55,128 +57,186 @@ function centroid(poly: Pt[]): Pt {
   return [x / (6 * a), y / (6 * a)];
 }
 
-export function TerritoryMap({ regions, capital, className = "" }: { regions: string[]; capital: string; className?: string }) {
-  const ref = useRef<SVGSVGElement>(null);
-
-  const { cells, cap } = useMemo(() => {
-    const r = rng(7);
-    const cols = 4,
-      rows = 5;
-    const sites: Pt[] = [];
-    for (let j = 0; j < rows; j++)
-      for (let i = 0; i < cols; i++)
-        sites.push([((i + 0.5 + (r() - 0.5) * 0.75) * W) / cols, ((j + 0.5 + (r() - 0.5) * 0.75) * H) / rows]);
-    const capIndex = 2 * cols + 1; // middle row, inner column
-    sites[capIndex] = [W * 0.44, H * 0.47];
-    const rect: Pt[] = [
-      [0, 0],
-      [W, 0],
-      [W, H],
-      [0, H],
-    ];
-    let label = 0;
-    const cells = sites.map((s, i) => {
-      let poly = rect;
-      sites.forEach((t, k) => {
-        if (k !== i) poly = clip(poly, s, t);
-      });
-      const c = centroid(poly);
-      const d = Math.hypot(c[0] - sites[capIndex][0], c[1] - sites[capIndex][1]);
-      const isCap = i === capIndex;
-      const name = isCap ? capital : c[1] < H * 0.86 ? regions[label++ % regions.length] : "";
-      return { d: "M" + poly.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L") + " Z", c, dist: d, isCap, name };
+/** the clear span across the cell, wide enough for a label reaching `reach` px above and below `y` */
+function span(poly: Pt[], y: number, reach: number) {
+  let left = -Infinity;
+  let right = Infinity;
+  for (const at of [y - reach, y, y + reach]) {
+    const xs: number[] = [];
+    poly.forEach((p, i) => {
+      const q = poly[(i + 1) % poly.length];
+      if (p[1] <= at !== q[1] <= at) xs.push(p[0] + ((at - p[1]) / (q[1] - p[1])) * (q[0] - p[0]));
     });
-    return { cells, cap: cells[capIndex].c };
-  }, [regions, capital]);
+    if (xs.length > 1) {
+      left = Math.max(left, Math.min(...xs));
+      right = Math.min(right, Math.max(...xs));
+    }
+  }
+  return { x: (left + right) / 2, width: right - left };
+}
+
+function survey({ w, h }: Size, facts: Stat[]) {
+  const n = facts.length + 1;
+  const cols = w < 480 ? 2 : w / h > 1.15 ? 4 : 3;
+  const rows = Math.ceil(n / cols);
+  const r = rng(7);
+  // two narrow columns have no room to wander sideways
+  const wander = cols === 2 ? 0.2 : 0.4;
+  const sites: Pt[] = Array.from({ length: n }, (_, k) => {
+    const i = k % cols;
+    const j = Math.floor(k / cols);
+    return [((i + 0.5 + (r() - 0.5) * wander) * w) / cols, ((j + 0.5 + (r() - 0.5) * 0.44) * h) / rows];
+  });
+  // the capital is whichever province sits nearest the middle of the map
+  const far = (s: Pt) => Math.hypot(s[0] - w * 0.45, s[1] - h * 0.45);
+  const capital = sites.reduce((best, s, i) => (far(s) < far(sites[best]) ? i : best), 0);
+  let next = 0;
+  const type = Math.min(19, Math.max(12.5, (w / cols) * 0.088));
+  const cells = sites.map((s, i) => {
+    let poly: Pt[] = [
+      [0, 0],
+      [w, 0],
+      [w, h],
+      [0, h],
+    ];
+    sites.forEach((t, k) => {
+      if (k !== i) poly = clip(poly, s, t);
+    });
+    const c = centroid(poly);
+    const clear = span(poly, c[1], type * 1.9);
+    return {
+      d: "M" + poly.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L") + " Z",
+      c,
+      x: clear.x,
+      width: clear.width - 14,
+      dist: Math.hypot(c[0] - sites[capital][0], c[1] - sites[capital][1]) / Math.max(w, h),
+      fact: i === capital ? null : facts[next++],
+    };
+  });
+  return { cells, cap: cells[capital].c, type };
+}
+
+export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]; capital: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<Size | null>(null);
+  const seen = useRef(false);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const [w, h] = [el.clientWidth, el.clientHeight];
+      if (w && h) setSize((s) => (s && s.w === w && s.h === h ? s : { w, h }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const map = useMemo(() => size && survey(size, facts), [size, facts]);
 
   useGSAP(
     () => {
+      if (!map || !size || prefersReduced()) return;
       const q = gsap.utils.selector(ref);
-      if (prefersReduced()) return;
-      // cells rise out from the capital, nearest first
-      const tl = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: "top 75%" } });
-      tl.from(q(".tm-cell"), {
-        opacity: 0,
-        scale: 0.6,
-        transformOrigin: "50% 50%",
-        duration: 0.8,
-        ease: "back.out(1.6)",
-        stagger: (_i: number, el: Element) => Number((el as SVGElement).dataset.dist) / 900,
-      })
-        .from(q(".tm-edge"), { drawSVG: "0%", duration: 1.2, ease: "power2.inOut", stagger: 0.02 }, 0.2)
-        .from(q(".tm-label"), { opacity: 0, y: 8, duration: 0.5, stagger: 0.03 }, 0.6)
-        .from(q(".tm-castle"), { y: 30, opacity: 0, duration: 0.7, ease: "back.out(2)" }, 0.4);
 
       // radar ping from the dojo icon. The circles are centred on the icon
       // in the SVG itself and grow by their radius (no transforms), so they
       // can never drift off the centre
-      const R = 170;
+      const R = Math.min(size.w, size.h) * 0.29;
       const ping = gsap.timeline({ repeat: -1, repeatDelay: 0.5, paused: true });
       ping
         .fromTo(q(".tm-disc"), { attr: { r: 0 }, opacity: 0.32 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
         .fromTo(q(".tm-ring"), { attr: { r: 0 }, opacity: 0.9 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
         .fromTo(q(".tm-ring2"), { attr: { r: 0 }, opacity: 0.9 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0.5);
+      const watch = () => seen.current && ScrollTrigger.isInViewport(ref.current as Element) && ping.play();
       ScrollTrigger.create({
         trigger: ref.current,
         start: "top bottom",
         end: "bottom top",
-        onToggle: (self) => (self.isActive && tl.progress() === 1 ? ping.play() : ping.pause()),
+        onToggle: (self) => (self.isActive ? watch() : ping.pause()),
       });
-      tl.eventCallback("onComplete", () => {
-        if (ScrollTrigger.isInViewport(ref.current as Element)) ping.play();
-      });
+      // a resize re-cuts the map; the entrance only ever plays once
+      if (seen.current) {
+        watch();
+        return;
+      }
+
+      // provinces rise out from the capital, nearest first
+      const near = (_i: number, el: Element) => Number((el as HTMLElement).dataset.dist);
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: ref.current, start: "top 75%" },
+          onComplete: () => {
+            seen.current = true;
+            watch();
+          },
+        })
+        .from(q(".tm-cell"), { opacity: 0, scale: 0.6, transformOrigin: "50% 50%", duration: 0.8, ease: "back.out(1.6)", stagger: near })
+        .from(q(".tm-edge"), { drawSVG: "0%", duration: 1.2, ease: "power2.inOut", stagger: 0.02 }, 0.2)
+        .from(q(".tm-castle"), { y: 30, opacity: 0, duration: 0.7, ease: "back.out(2)" }, 0.4)
+        .from(q(".tm-label"), { yPercent: 110, duration: 0.6, ease: "settle", stagger: near }, 0.55)
+        .from(q(".tm-value"), { yPercent: 110, duration: 0.85, ease: "settle", stagger: near }, 0.65);
     },
-    { scope: ref, dependencies: [cells] },
+    { scope: ref, dependencies: [map], revertOnUpdate: true },
   );
 
   return (
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className={className} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="tm-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.62" stopColor="var(--color-paper)" stopOpacity="0" />
-          <stop offset="1" stopColor="var(--color-paper)" stopOpacity="1" />
-        </linearGradient>
-      </defs>
-      <rect width={W} height={H} fill="var(--color-shu)" />
-      {cells.map((c, i) => (
-        <path
-          key={i}
-          className="tm-cell"
-          data-dist={c.dist.toFixed(0)}
-          d={c.d}
-          fill={c.isCap ? "var(--color-paper)" : "var(--color-shu)"}
-        />
-      ))}
-      {cells.map((c, i) => (
-        <path key={`e${i}`} className="tm-edge" d={c.d} fill="none" stroke="var(--color-paper)" strokeOpacity="0.5" strokeWidth="1.6" strokeLinejoin="round" />
-      ))}
-      <circle className="tm-disc" cx={cap[0]} cy={cap[1]} r="0" fill="var(--color-paper)" opacity="0" />
-      <circle className="tm-ring" cx={cap[0]} cy={cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
-      <circle className="tm-ring2" cx={cap[0]} cy={cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
-      {cells.map((c, i) =>
-        c.name && !c.isCap ? (
-          <text
-            key={`t${i}`}
-            className="tm-label t-label"
-            x={c.c[0]}
-            y={c.c[1]}
-            textAnchor="middle"
-            fill="var(--color-paper)"
-            style={{ fontSize: 13 }}
-          >
-            {c.name}
-          </text>
-        ) : null,
+    <div ref={ref} className={`overflow-hidden bg-shu text-paper ${className}`}>
+      {map && size && (
+        <>
+          <svg viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+            {map.cells.map((c, i) => (
+              <path key={i} className="tm-cell" data-dist={c.dist.toFixed(3)} d={c.d} fill={c.fact ? "var(--color-shu)" : "var(--color-paper)"} />
+            ))}
+            {map.cells.map((c, i) => (
+              <path key={`e${i}`} className="tm-edge" d={c.d} fill="none" stroke="var(--color-paper)" strokeOpacity="0.5" strokeWidth="1.6" strokeLinejoin="round" />
+            ))}
+            <circle className="tm-disc" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="var(--color-paper)" opacity="0" />
+            <circle className="tm-ring" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
+            <circle className="tm-ring2" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
+            <g className="tm-castle" transform={`translate(${map.cap[0]} ${map.cap[1] + 4})`}>
+              <path d="M-30 -22 L30 -22 L20 -32 L-20 -32 Z M-24 -10 L24 -10 L16 -20 L-16 -20 Z M-18 2 L18 2 L12 -8 L-12 -8 Z" fill="var(--color-shu)" />
+              <rect x="-10" y="2" width="20" height="14" fill="var(--color-shu)" />
+              <rect x="-3" y="-40" width="6" height="8" fill="var(--color-shu)" />
+              <text className="t-label" y="38" textAnchor="middle" fill="var(--color-shu)" style={{ fontSize: 14 }}>
+                {capital}
+              </text>
+            </g>
+          </svg>
+          <dl>
+            {map.cells.map(
+              (c) =>
+                c.fact && (
+                  <div
+                    key={c.fact.label}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
+                    style={{ left: c.x, top: c.c[1], width: c.width }}
+                  >
+                    <dt className="split-mask">
+                      <span className="tm-label t-label block" data-dist={c.dist.toFixed(3)} style={{ fontSize: Math.max(11, map.type * 0.72) }}>
+                        {c.fact.label}
+                      </span>
+                    </dt>
+                    <dd className="split-mask mt-1">
+                      <span className="tm-value t-wide block text-balance" data-dist={c.dist.toFixed(3)} style={{ fontSize: map.type }}>
+                        {c.fact.value}
+                        {c.fact.value2 && (
+                          <>
+                            <span className="mx-[0.35em] inline-block w-[0.9em] translate-y-[-0.28em] border-t-[0.1em] border-current align-middle" aria-hidden="true" />
+                            <span className="sr-only"> to </span>
+                            {c.fact.value2}
+                          </>
+                        )}
+                      </span>
+                    </dd>
+                  </div>
+                ),
+            )}
+          </dl>
+        </>
       )}
-      <g className="tm-castle" transform={`translate(${cap[0]} ${cap[1] + 12})`}>
-        <path d="M-30 -22 L30 -22 L20 -32 L-20 -32 Z M-24 -10 L24 -10 L16 -20 L-16 -20 Z M-18 2 L18 2 L12 -8 L-12 -8 Z" fill="var(--color-shu)" />
-        <rect x="-10" y="2" width="20" height="14" fill="var(--color-shu)" />
-        <rect x="-3" y="-40" width="6" height="8" fill="var(--color-shu)" />
-        <text className="t-label" y="38" textAnchor="middle" fill="var(--color-shu)" style={{ fontSize: 14 }}>
-          {capital}
-        </text>
-      </g>
-      <rect width={W} height={H} fill="url(#tm-fade)" />
-    </svg>
+    </div>
   );
 }

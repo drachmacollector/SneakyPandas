@@ -237,7 +237,7 @@ Pinned title card. The name climbs out of masks on load; on scroll the name ease
 - **Do** use the 3-column frame (rails + body) with hairlines, rotated labels and "NN / 08" counters for every section.
 - **Do** draw the two founders as distinct warriors: Nakul the red-plated general with a crescent, Siddhi the black-and-red shinobi with a shuriken. Never swap or merge their kit.
 - **Do** use the one clan crest (the panda mon) for logo, favicon, seal and curtain.
-- **Do** keep type, photo and sample-price swaps in single files: `src/styles/fonts.css`, `src/config/site.ts`, `src/data/pricing.ts`.
+- **Do** keep type, photo and price swaps in single files: `src/styles/fonts.css`, `src/config/site.ts`, `src/data/pricing.ts`.
 - **Do** honour `prefers-reduced-motion`: static layouts, no overlaps, no pinned scrub.
 - **Do** write in the panda's confident, playful, first-person-plural voice.
 
@@ -247,5 +247,5 @@ Pinned title card. The name climbs out of masks on load; on scroll the name ease
 - **Don't** use rounded rectangles in the 4–12px range. Corners are notched, circular or square.
 - **Don't**  write any Hindi or Marathi. English is the site language.
 - **Don't** use stock-agency phrasing, lorem ipsum, or emoji as icons.
-- **Don't** present sample pricing as real: the "sample figures" caveat stays until the numbers are replaced. Concept projects stay labelled as concept pieces.
+- **Don't** present a starting price as a fixed quote: tiers say "from". Concept projects stay labelled as concept pieces.
 - **Don't** animate for decoration alone; every move is part of the scroll story or answers a pointer.

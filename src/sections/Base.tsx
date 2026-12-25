@@ -49,7 +49,7 @@ export function Base({
   return (
     <Frame ref={ref} tone="paper" index={index} railLeft={rail} railRight={railRight} bodyClassName="pt-0 pb-[clamp(1.5rem,4vh,2.5rem)]">
       <div className="base-field relative grid overflow-hidden bg-shu md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" data-tone="red">
-        <div className="relative min-h-[26rem] md:min-h-[40rem]">{visual}</div>
+        <div className="relative min-h-[38rem] md:min-h-[42rem]">{visual}</div>
         <div className="relative flex items-center p-[clamp(1rem,3vw,2.5rem)]">
           <Cartouche
             r={20}

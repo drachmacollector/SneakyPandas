@@ -17,14 +17,14 @@ export function Home() {
   return (
     <>
       <Hero title="SneakyPandas" kana={h.hero.kana} lines={h.hero.lines} variant="studio" railLeft={h.hero.railLeft} railRight={h.hero.railRight} index={n(1)} />
-      <About crest={h.about.crest} mon="studio" head={h.about.head} body={h.about.body} facts={h.about.facts} index={n(2)} rail={h.about.rail} railRight={h.about.railRight} />
+      <About crest={h.about.crest} mon="studio" head={h.about.head} body={h.about.body} index={n(2)} rail={h.about.rail} railRight={h.about.railRight} />
       <Base
         head={h.territory.head}
         body={h.territory.body}
         index={n(3)}
         rail={h.territory.rail}
         railRight={h.territory.railRight}
-        visual={<TerritoryMap regions={h.territory.regions} capital={h.territory.capital} className="absolute inset-0 h-full w-full" />}
+        visual={<TerritoryMap facts={h.territory.facts} capital={h.territory.capital} className="absolute inset-0 h-full w-full" />}
       />
       <Arts id="arts" kicker={h.arts.kicker} word={h.arts.word} lead={h.arts.lead} cards={h.arts.cards} index={n(4)} rail={h.arts.rail} />
       <Marquee words={h.marquee} />

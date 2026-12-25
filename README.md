@@ -11,14 +11,14 @@ The visual system lives in [DESIGN.md](DESIGN.md). Read it before changing how a
 One route, ten beats, numbered `01 / 08` to `08 / 08` in the margin rails:
 
 1. **Hero**: a pinned title card; the panda suits up while you scroll
-2. **About**: the clan crest beside a brief on who we are and the studio's facts, sliding up over the hero
-3. **Base**: a territory map of the kinds of site we build
+2. **About**: the clan crest beside a brief on who we are, sliding up over the hero
+3. **Base**: a territory map whose provinces carry the studio's facts
 4. **Arts**: the four disciplines
 5. **Marquee**: giant type thrown by scroll speed
 6. **Conquests**: the work, as an accordion (two live sites, the rest labelled concept pieces)
 7. **Way**: the five-step process
 8. **Masters**: Nakul and Siddhi, side by side; hover suits one up, click opens a short profile
-9. **Pact**: sample pricing tiers, the contact seal, FAQ
+9. **Pact**: pricing tiers in rupees, the contact seal, FAQ
 10. **Footer**: emails and LinkedIn links
 
 Founder profiles are part of the same page and deep-link as `/#nakul` and `/#siddhi`.
@@ -57,7 +57,7 @@ Layout of `src/`: `sections/` (one file per beat above), `ui/` (Frame, BigWord, 
 ## Ground rules
 
 - **English only.** No Hindi or Marathi anywhere. Japanese appears only as decoration (katakana under names, kanji step numerals) and is never needed to understand a thing.
-- **Pricing is sample data** until replaced in `src/data/pricing.ts`; the page says so. Concept projects are labelled as concept pieces.
+- **Prices are starting prices in rupees**, kept in `src/data/pricing.ts`. Concept projects are labelled as concept pieces.
 - **Domain is a placeholder** (`sneakypandas.dev` in `site.ts` and `index.html`).
 - **Motion respects `prefers-reduced-motion`**: pinned scrubs and overlaps fall back to a static layout.
 - Performance target: Lighthouse desktop Performance ≥ 85, Accessibility ≥ 95.

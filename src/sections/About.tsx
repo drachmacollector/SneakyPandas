@@ -3,21 +3,20 @@ import { gsap, useGSAP, SplitText, prefersReduced } from "../lib/gsap";
 import { Frame } from "../ui/Frame";
 import { Mon, type MonKind } from "../art/Mon";
 import { useJump } from "../lib/jump";
-import { profiles, type Stat } from "../data/content";
+import { profiles } from "../data/content";
 
 /**
  * The first thing under the hero: a short brief on who we are. The paper
  * sheet slides up over the pinned hero; the clan crest is inked on the left
  * (ring draws, emblem spins in like a stamp) while the introduction fills in
- * word by word on the right as you read down it, and the fact sheet rolls up
- * out of its masks.
+ * word by word on the right as you read down it. The studio's facts live one
+ * section down, on the territory map.
  */
 export function About({
   crest,
   mon,
   head,
   body,
-  facts,
   index,
   rail,
   railRight,
@@ -26,7 +25,6 @@ export function About({
   mon: MonKind;
   head: string;
   body: string[];
-  facts: Stat[];
   index: string;
   rail: string;
   railRight?: string;
@@ -42,10 +40,7 @@ export function About({
       tl.from(q(".bd-crest-label"), { clipPath: "inset(0 50% 0 50%)", duration: 0.7, ease: "cut" })
         .from(q(".mon-ring"), { drawSVG: "0%", duration: 1.2, ease: "power2.inOut" }, 0)
         .from(q(".mon-core"), { scale: 0.2, rotation: -200, opacity: 0, svgOrigin: "100 100", duration: 1.1, ease: "back.out(1.5)" }, 0.25)
-        .from(q(".ab-body"), { y: 28, opacity: 0, duration: 0.9, ease: "settle", stagger: 0.12 }, 0.5)
-        .from(q(".bd-stat-label"), { yPercent: 110, duration: 0.6, ease: "settle", stagger: 0.07 }, 0.7)
-        .from(q(".bd-stat-value"), { yPercent: 110, duration: 0.85, ease: "settle", stagger: 0.07 }, 0.8)
-        .from(q(".bd-rule"), { scaleX: 0, duration: 1, ease: "cut", stagger: 0.07 }, 0.8);
+        .from(q(".ab-body"), { y: 28, opacity: 0, duration: 0.9, ease: "settle", stagger: 0.12 }, 0.5);
 
       SplitText.create(q(".ab-head")[0] as HTMLElement, {
         type: "words",
@@ -93,7 +88,7 @@ export function About({
                 <a
                   key={i}
                   href={`#${who}`}
-                  className="u-line relative inline-block"
+                  className="relative inline-block"
                   data-cursor={p.first}
                   data-cursor-img={p.thumb}
                   onClick={(e) => {
@@ -115,28 +110,6 @@ export function About({
             ))}
           </div>
 
-          <dl className="mt-[clamp(1.75rem,4vh,2.75rem)] grid grid-cols-2 gap-x-[clamp(1rem,3vw,2.5rem)] gap-y-[clamp(1.25rem,3vh,2rem)] border-t pt-[clamp(1.25rem,3vh,2rem)] sm:grid-cols-3" style={{ borderColor: "var(--line)" }}>
-            {facts.map((s) => (
-              <div key={s.label} className="flex flex-col">
-                <dt className="split-mask">
-                  <span className="bd-stat-label t-label block text-shu-deep">{s.label}</span>
-                </dt>
-                <dd className="split-mask mt-1.5">
-                  <span className="bd-stat-value t-wide block text-shu" style={{ fontSize: "clamp(0.95rem, 1.45vw, 1.35rem)" }}>
-                    {s.value}
-                    {s.value2 && (
-                      <>
-                        <span className="mx-[0.4em] inline-block w-[1.2em] translate-y-[-0.28em] border-t-[0.09em] border-current align-middle" aria-hidden="true" />
-                        <span className="sr-only"> to </span>
-                        {s.value2}
-                      </>
-                    )}
-                  </span>
-                </dd>
-                <span className="bd-rule mt-3 block h-px w-10 origin-left bg-[var(--line)]" aria-hidden="true" />
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </Frame>

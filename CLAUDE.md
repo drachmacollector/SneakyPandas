@@ -2,7 +2,7 @@
 
 The agency site of SneakyPandas: one page, React 19 + TypeScript + Vite + Tailwind v4, with GSAP and Lenis for motion.
 
-- [README.md](README.md): what the page is, where things live, ground rules (English only, sample pricing, reduced motion).
+- [README.md](README.md): what the page is, where things live, ground rules (English only, pricing, reduced motion).
 - [DESIGN.md](DESIGN.md): the visual system. Read it before changing how anything looks.
 
 ## Commit and push

@@ -68,14 +68,28 @@ export function Pact({ index }: { index: string }) {
         <ul className="pact-tiers mt-6 grid gap-3 md:grid-cols-3">
           {tiers.map((t, i) => (
             <li key={t.name} className="pact-tier">
-              <Cartouche r={16} className={`h-full p-[8px] ${i === 1 ? "" : ""}`}>
+              <Cartouche r={16} className="h-full p-[8px]">
                 <div className={`notch flex h-full flex-col items-center px-6 py-10 text-center ${i === 1 ? "bg-shu text-paper" : "bg-paper text-shu"}`} style={{ ["--r" as string]: "14px" }}>
                   <p className="t-wide" style={{ fontSize: "clamp(1.2rem, 1.9vw, 1.7rem)" }}>
                     {t.name}
                   </p>
                   <p className={`t-body mt-2 ${i === 1 ? "text-paper" : "text-shu-deep"}`}>{t.blurb}</p>
-                  <p className="t-giant mt-6 text-[clamp(2.6rem,4.6vw,4rem)]">{t.price}</p>
-                  <p className={`t-label mt-2 ${i === 1 ? "text-paper" : "text-shu-deep"}`}>{t.duration}</p>
+                  {/* pushed to the foot, so all three figures share a line */}
+                  <p className="mt-auto pt-6">
+                    {t.rupees && <span className="t-label mb-2 block">from</span>}
+                    <span className="t-giant block text-[clamp(3rem,5.4vw,4.75rem)]">
+                      {t.rupees ? (
+                        <>
+                          {/* the poster face has no rupee sign: the wide face carries it, set small and high */}
+                          <span className="t-wide mr-[0.12em] inline-block align-[0.62em] text-[0.42em] leading-none">₹</span>
+                          {t.rupees.toLocaleString("en-IN")}
+                        </>
+                      ) : (
+                        t.ask
+                      )}
+                    </span>
+                  </p>
+                  <p className={`t-label mt-3 ${i === 1 ? "text-paper" : "text-shu-deep"}`}>{t.duration}</p>
                 </div>
               </Cartouche>
             </li>
