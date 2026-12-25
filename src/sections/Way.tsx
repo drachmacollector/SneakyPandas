@@ -42,10 +42,32 @@ function brushPath(pts: Pt[], width: number) {
 }
 
 /**
+ * The phone version of the same line: it winds down the page, leaving each
+ * stone by one side, passing its words in the margin, and coming back into
+ * the next stone from that side; the sides alternate.
+ */
+function windingPath(pts: Pt[], width: number) {
+  if (!pts.length) return "";
+  const f = (n: number) => n.toFixed(1);
+  let d = `M${f(pts[0].x)} ${f(pts[0].y)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const right = i % 2 === 0;
+    const edge = right ? Math.min(width - 10, Math.max(a.tr, a.cr) + 30) : Math.max(10, Math.min(a.tl, a.cl) - 30);
+    const bend = Math.min(70, (b.y - a.y) / 3);
+    d += ` L${f(right ? a.cr : a.cl)} ${f(a.y)} Q${f(edge)} ${f(a.y)} ${f(edge)} ${f(a.y + bend)}`;
+    d += ` L${f(edge)} ${f(b.y - bend)} Q${f(edge)} ${f(b.y)} ${f(right ? b.cr : b.cl)} ${f(b.y)} L${f(b.x)} ${f(b.y)}`;
+  }
+  return d;
+}
+
+/**
  * The five stones, pinned and scrubbed sideways. The brush line paints
  * itself along the path as the track slides, and each stone stamps in (kanji
- * spins up) the moment it arrives. Phones get a vertical list with the same
- * stamps.
+ * spins up) the moment it arrives. The stones already in view stamp in before
+ * the pin takes hold, so the title never stands over an empty screen. Phones
+ * get a vertical list with the same stamps, joined by a winding line.
  */
 export function Way({ index }: { index: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -58,7 +80,7 @@ export function Way({ index }: { index: string }) {
     const el = track.current;
     if (!el) return;
     const measure = () => {
-      if (window.innerWidth < 768) return setPath({ d: "", w: 0, h: 0 });
+      const phone = window.innerWidth < 768;
       const box = el.getBoundingClientRect();
       const pts = [...el.querySelectorAll<HTMLElement>(".way-step")].map((s) => {
         const k = s.querySelector<HTMLElement>(".way-kanji")!;
@@ -78,7 +100,8 @@ export function Way({ index }: { index: string }) {
           tr: t.right - box.left,
         };
       });
-      setPath({ d: brushPath(pts, el.scrollWidth), w: el.scrollWidth, h: el.offsetHeight });
+      const w = phone ? el.clientWidth : el.scrollWidth;
+      setPath({ d: phone ? windingPath(pts, w) : brushPath(pts, w), w, h: el.offsetHeight });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -101,9 +124,14 @@ export function Way({ index }: { index: string }) {
           ease: "none",
           scrollTrigger: { trigger: pin, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
         });
-        q(".way-step").forEach((s) => {
+        (q(".way-step") as HTMLElement[]).forEach((s) => {
+          const early = s.offsetLeft < window.innerWidth * 0.75;
           gsap
-            .timeline({ scrollTrigger: { trigger: s, containerAnimation: slide, start: "left 75%", toggleActions: "play none none reverse" } })
+            .timeline({
+              scrollTrigger: early
+                ? { trigger: pin, start: "top 65%" }
+                : { trigger: s, containerAnimation: slide, start: "left 75%", toggleActions: "play none none reverse" },
+            })
             .from(s.querySelector(".way-kanji"), { scale: 0, rotation: -90, duration: 0.8, ease: "back.out(1.7)" })
             .from(s.querySelectorAll(".way-txt"), { y: 30, opacity: 0, duration: 0.6, ease: "settle", stagger: 0.08 }, 0.15);
         });
@@ -130,12 +158,21 @@ export function Way({ index }: { index: string }) {
       const q = gsap.utils.selector(ref);
       const pin = q(".way-pin")[0] as HTMLElement;
       const tr = track.current!;
+      const brush = q(".way-brush");
+      if (window.innerWidth < 768) {
+        gsap.fromTo(brush, { drawSVG: "0%" }, { drawSVG: "100%", ease: "none", scrollTrigger: { trigger: tr, start: "top 65%", end: "bottom 75%", scrub: 0.8 } });
+        return;
+      }
+      // the stretch already in view is painted on the way in, the rest by the slide
+      const lead = `${Math.round((pin.clientWidth / tr.scrollWidth) * 55)}%`;
+      gsap.fromTo(brush, { drawSVG: "0%" }, { drawSVG: lead, ease: "none", scrollTrigger: { trigger: pin, start: "top 65%", end: "top top", scrub: 0.8 } });
       gsap.fromTo(
-        q(".way-brush"),
-        { drawSVG: "0%" },
+        brush,
+        { drawSVG: lead },
         {
           drawSVG: "100%",
           ease: "none",
+          immediateRender: false,
           scrollTrigger: { trigger: pin, start: "top top", end: () => `+=${tr.scrollWidth - pin.clientWidth}`, scrub: 0.8, invalidateOnRefresh: true },
         },
       );
@@ -144,15 +181,15 @@ export function Way({ index }: { index: string }) {
   );
 
   return (
-    <Frame ref={ref} id="way" tone="paper" index={index} railLeft={w.rail} ruled bodyClassName="pt-[clamp(4rem,12vh,8rem)]">
+    <Frame ref={ref} id="way" tone="paper" index={index} railLeft={w.rail} ruled bodyClassName="pt-[clamp(3.5rem,9vh,6rem)]">
       <div className="px-[clamp(1rem,3vw,3rem)]">
         <BigWord kicker={w.kicker} word={w.word} />
-        <p className="t-body mx-auto mt-6 max-w-[40ch] text-center text-shu-deep">{w.lead}</p>
+        {w.lead && <p className="t-body mx-auto mt-6 max-w-[40ch] text-center text-shu-deep">{w.lead}</p>}
       </div>
-      <div className="way-pin relative overflow-hidden md:h-[100svh]">
+      <div className="way-pin relative overflow-hidden md:-mt-[6vh] md:h-[100svh]">
         <div ref={track} className="way-track relative flex flex-col gap-14 px-6 py-16 md:h-full md:w-max md:flex-row md:items-center md:gap-0 md:px-[8vw] md:py-0">
           {path.d && (
-            <svg className="pointer-events-none absolute left-0 top-0 hidden md:block" width={path.w} height={path.h} viewBox={`0 0 ${path.w} ${path.h}`} aria-hidden="true">
+            <svg className="pointer-events-none absolute left-0 top-0" width={path.w} height={path.h} viewBox={`0 0 ${path.w} ${path.h}`} aria-hidden="true">
               <path className="way-brush" d={path.d} fill="none" stroke="var(--color-shu)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}

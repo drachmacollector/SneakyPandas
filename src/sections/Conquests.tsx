@@ -42,10 +42,10 @@ export function Conquests({ index }: { index: string }) {
     }));
 
   return (
-    <Frame id="conquests" tone="paper" index={index} railLeft={c.rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(4rem,12vh,8rem)] pb-[clamp(4rem,12vh,8rem)]">
+    <Frame id="conquests" tone="paper" index={index} railLeft={c.rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(3.5rem,9vh,6rem)] pb-[clamp(3.5rem,9vh,6rem)]">
       <BigWord kicker={c.kicker} word={c.word} size="clamp(3.6rem, 15vw, 15rem)" />
       <p className="t-body mx-auto mt-6 max-w-[46ch] text-center text-shu-deep">{c.lead}</p>
-      <Accordion items={items} className="mt-[clamp(3rem,9vh,5rem)]" />
+      <Accordion items={items} className="mt-[clamp(2.25rem,6vh,3.75rem)]" />
     </Frame>
   );
 }

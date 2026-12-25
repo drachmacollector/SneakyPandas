@@ -6,8 +6,8 @@
 export const site = {
   name: "SneakyPandas",
   tagline: "Built quietly. Shipped loudly.",
-  /** PLACEHOLDER domain — swap when the real one is registered. */
-  url: "https://sneakypandas.dev",
+  /** Where the site is deployed. On a move, change this and the og: tags in index.html. */
+  url: "https://sneakypandas.vercel.app",
   description:
     "SneakyPandas is Nakul and Siddhi — a two-person web development studio building scroll-worthy websites, platforms and motion systems.",
   emails: ["nakulccs@gmail.com", "sidii0080@gmail.com"] as const,

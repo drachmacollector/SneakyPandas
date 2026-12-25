@@ -60,10 +60,10 @@ export function Arts({
 
   const cols = cards.length === 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3";
   return (
-    <Frame ref={ref} id={id} tone="paper" index={index} railLeft={rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(4rem,12vh,8rem)] pb-[clamp(4rem,14vh,9rem)]">
+    <Frame ref={ref} id={id} tone="paper" index={index} railLeft={rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(3.5rem,9vh,6rem)] pb-[clamp(3.5rem,11vh,7rem)]">
       <BigWord kicker={kicker} word={word} />
       <p className="arts-lead t-body mx-auto mt-6 max-w-[40ch] text-center text-shu-deep">{lead}</p>
-      <ul className={`arts-grid mt-[clamp(3rem,10vh,6rem)] grid grid-cols-1 gap-[clamp(1rem,2vw,1.75rem)] ${cols}`}>
+      <ul className={`arts-grid mt-[clamp(2.5rem,6vh,4rem)] grid grid-cols-1 gap-[clamp(1rem,2vw,1.75rem)] ${cols}`}>
         {cards.map((c, i) => (
           <li
             key={c.title}

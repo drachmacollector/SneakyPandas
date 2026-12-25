@@ -135,11 +135,11 @@ export function Masters({ index }: { index: string }) {
   const person = p && founders.find((f) => f.id === p.id);
 
   return (
-    <Frame ref={ref} id="masters" tone="paper" index={index} railLeft={m.rail} railRight={m.railRight} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(4rem,12vh,8rem)] pb-[clamp(3rem,8vh,5rem)]">
+    <Frame ref={ref} id="masters" tone="paper" index={index} railLeft={m.rail} railRight={m.railRight} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(3.5rem,9vh,6rem)] pb-[clamp(3rem,8vh,5rem)]">
       <BigWord kicker={m.kicker} word={m.word} />
-      <p className="t-body mx-auto mt-6 max-w-[40ch] text-center text-shu-deep">{m.lead}</p>
+      {m.lead && <p className="t-body mx-auto mt-6 max-w-[40ch] text-center text-shu-deep">{m.lead}</p>}
 
-      <div className="ms-pair mx-auto mt-[clamp(2.5rem,7vh,4.5rem)] grid max-w-[60rem] grid-cols-2 gap-[clamp(0.75rem,3vw,3rem)]">
+      <div className="ms-pair mx-auto mt-[clamp(1.75rem,4vh,2.75rem)] grid max-w-[60rem] grid-cols-2 gap-[clamp(0.75rem,3vw,3rem)]">
         {profiles.map((pr, i) => (
           <Avatar key={pr.id} p={pr} flip={i % 2 === 1} open={open === pr.id} onToggle={toggle} />
         ))}
@@ -265,7 +265,8 @@ function Avatar({ p, flip, open, onToggle }: { p: Profile; flip: boolean; open: 
           </span>
         </span>
         <span className="ms-meta t-label mt-2 block text-shu-deep">
-          {p.role} <span aria-hidden="true">·</span> <span className="u-line">{open ? "Close" : "Meet"} {open ? "✕" : "+"}</span>
+          {/* side by side there is no room for both on a phone: the call drops to its own line */}
+          <span className="block sm:inline">{p.role}</span> <span className="hidden sm:inline" aria-hidden="true">·</span> <span className="u-line mt-1.5 inline-block whitespace-nowrap sm:mt-0 sm:inline">{open ? "Close" : "Meet"} {open ? "✕" : "+"}</span>
         </span>
       </button>
 

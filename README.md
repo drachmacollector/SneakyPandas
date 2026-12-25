@@ -46,7 +46,9 @@ npm run lint      # oxlint
 | Typefaces | [src/styles/fonts.css](src/styles/fonts.css) |
 | Colour tokens, type styles, rails, notches | [src/index.css](src/index.css) |
 | Panda armour and its suit-up timeline | [src/art/PandaWarrior.tsx](src/art/PandaWarrior.tsx), [src/art/armor.ts](src/art/armor.ts) |
-| Clan crests (studio, Nakul, Siddhi) | [src/art/Mon.tsx](src/art/Mon.tsx) |
+| The logo and the founders' crests | [src/art/Mon.tsx](src/art/Mon.tsx) and [public/favicon.svg](public/favicon.svg) |
+| The other logo concepts, animated | [brand/logos/](brand/logos/README.md) |
+| Link-preview image | [scripts/make-og.mjs](scripts/make-og.mjs) |
 
 Layout of `src/`: `sections/` (one file per beat above), `ui/` (Frame, BigWord, Cartouche, Accordion), `chrome/` (Nav, Cursor, Transition curtain, Footer), `art/`, `data/`, `lib/` (GSAP setup, Lenis scroll, jump navigation).
 
@@ -58,7 +60,7 @@ Layout of `src/`: `sections/` (one file per beat above), `ui/` (Frame, BigWord, 
 
 - **English only.** No Hindi or Marathi anywhere. Japanese appears only as decoration (katakana under names, kanji step numerals) and is never needed to understand a thing.
 - **Prices are starting prices in rupees**, kept in `src/data/pricing.ts`. Concept projects are labelled as concept pieces.
-- **Domain is a placeholder** (`sneakypandas.dev` in `site.ts` and `index.html`).
+- **The address is `sneakypandas.vercel.app`**, set in `site.ts` and in the `og:` tags of `index.html`. Change both when a domain is registered.
 - **Motion respects `prefers-reduced-motion`**: pinned scrubs and overlaps fall back to a static layout.
 - Performance target: Lighthouse desktop Performance ≥ 85, Accessibility ≥ 95.
 

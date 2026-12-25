@@ -58,12 +58,12 @@ export function Pact({ index }: { index: string }) {
   };
 
   return (
-    <Frame ref={ref} id="pact" tone="paper" index={index} railLeft={p.rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(4rem,12vh,8rem)] pb-[clamp(4rem,12vh,8rem)]">
+    <Frame ref={ref} id="pact" tone="paper" index={index} railLeft={p.rail} ruled bodyClassName="px-[clamp(1rem,3vw,3rem)] pt-[clamp(3.5rem,9vh,6rem)] pb-[clamp(3.5rem,9vh,6rem)]">
       <BigWord kicker={p.kicker} word={p.word} size="clamp(3.8rem, 16vw, 15.5rem)" />
       <p className="pact-lead t-body mx-auto mt-6 max-w-[42ch] text-center text-shu-deep">{p.lead}</p>
 
       {/* tiers */}
-      <div className="mt-[clamp(3rem,9vh,5rem)]">
+      <div className="mt-[clamp(2.25rem,6vh,3.75rem)]">
         <h3 className="t-label text-center text-shu-deep">{p.pricingTitle}</h3>
         <ul className="pact-tiers mt-6 grid gap-3 md:grid-cols-3">
           {tiers.map((t, i) => (
@@ -98,11 +98,11 @@ export function Pact({ index }: { index: string }) {
       </div>
 
       {/* seal */}
-      <div className="pact-seal-wrap mt-[clamp(4rem,12vh,7rem)] flex flex-col items-center text-center">
+      <div className="pact-seal-wrap mt-[clamp(3.5rem,9vh,5.5rem)] flex flex-col items-center text-center">
         <a href={mailto()} className="group relative grid place-items-center" data-cursor="Write" aria-label={`${p.cta} — email both founders`}>
           <span className="pact-shock pointer-events-none absolute inset-0 rounded-full border-4 border-shu opacity-0" aria-hidden="true" />
           {/* the seal is the clan crest itself, the same mark as the favicon */}
-          <span className="pact-seal grid aspect-square w-[clamp(9rem,15vw,12.5rem)] place-items-center rounded-full bg-shu transition-[rotate,scale] duration-500 group-hover:rotate-[-8deg] group-hover:scale-105">
+          <span className="pact-seal grid aspect-square w-[clamp(9rem,15vw,12.5rem)] place-items-center rounded-full bg-shu transition-[rotate,scale] duration-1000 ease-[var(--ease-io)] group-hover:rotate-180 group-hover:scale-105">
             <Mon kind="studio" fg="var(--color-paper)" bg="var(--color-shu)" className="w-[86%]" />
           </span>
         </a>
@@ -130,7 +130,7 @@ export function Pact({ index }: { index: string }) {
       </div>
 
       {/* faq */}
-      <div className="mt-[clamp(4rem,12vh,7rem)]">
+      <div className="mt-[clamp(3.5rem,9vh,5.5rem)]">
         <h3 className="t-label mb-6 text-center text-shu-deep">{p.faqTitle}</h3>
         <Accordion items={p.faq.map((f) => ({ key: f.year, year: f.year, title: f.title, body: <p>{f.body}</p> }))} />
       </div>

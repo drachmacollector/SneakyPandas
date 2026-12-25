@@ -27,9 +27,9 @@ export function Mon({ kind, fg = "var(--color-shu)", bg = "var(--color-paper)", 
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <circle className="mon-ring" cx="100" cy="100" r="92" fill="none" stroke={fg} strokeWidth="10" />
+      <circle className="mon-ring" cx="100" cy="100" r="92" fill="none" stroke={fg} strokeWidth={kind === "studio" ? 8 : 10} />
       <g className="mon-core">
-        {kind === "studio" && <PandaMon fg={fg} bg={bg} />}
+        {kind === "studio" && <TwinsMon fg={fg} bg={bg} />}
         {kind === "nakul" && <MoonMon fg={fg} bg={bg} />}
         {kind === "siddhi" && <SakuraMon fg={fg} bg={bg} />}
       </g>
@@ -37,17 +37,43 @@ export function Mon({ kind, fg = "var(--color-shu)", bg = "var(--color-paper)", 
   );
 }
 
-function PandaMon({ fg, bg }: { fg: string; bg: string }) {
+/**
+ * The logo: two pandas circling each other, each the other's negative. The
+ * mark is unchanged by a half-turn, so it can always come to rest at 180deg.
+ * The other logo concepts live in brand/logos.
+ */
+function TwinsMon({ fg, bg }: { fg: string; bg: string }) {
   return (
     <g>
-      <circle cx="56" cy="58" r="24" fill={fg} />
-      <circle cx="144" cy="58" r="24" fill={fg} />
-      <circle cx="100" cy="106" r="62" fill={bg} stroke={fg} strokeWidth="9" />
-      <path d="M50 102 C58 84 84 90 94 106 C100 120 88 138 72 136 C56 134 44 118 50 102 Z" fill={fg} />
-      <path d="M150 102 C142 84 116 90 106 106 C100 120 112 138 128 136 C144 134 156 118 150 102 Z" fill={fg} />
-      <circle cx="76" cy="112" r="7" fill={bg} />
-      <circle cx="124" cy="112" r="7" fill={bg} />
-      <path d="M89 138 C96 133 104 133 111 138 C109 147 104 151 100 151 C96 151 91 147 89 138 Z" fill={fg} />
+      {[60, 140].map((x) => (
+        <g key={x} fill={fg}>
+          <circle cx={x} cy="19" r="19" />
+          <circle cx={x} cy="181" r="19" />
+        </g>
+      ))}
+      <circle cx="100" cy="100" r="88" fill={bg} />
+      <path d="M100 8 A92 92 0 0 1 100 192 A46 46 0 0 1 100 100 A46 46 0 0 0 100 8 Z" fill={fg} />
+      <TwinFace fur={fg} skin={bg} />
+      <g transform="rotate(180 100 100)">
+        <TwinFace fur={bg} skin={fg} />
+      </g>
+    </g>
+  );
+}
+
+function TwinFace({ fur, skin }: { fur: string; skin: string }) {
+  const half = (
+    <>
+      <path d="M50 102 C58 84 84 90 94 106 C100 120 88 138 72 136 C56 134 44 118 50 102 Z" fill={fur} />
+      <path d="M62 113 Q76 100 90 119 Q74 126 62 113 Z" fill={skin} />
+      <circle cx="78" cy="114" r="4.6" fill={fur} />
+    </>
+  );
+  return (
+    <g transform="translate(100 54) scale(0.72) translate(-100 -112)">
+      {half}
+      <g transform="translate(200 0) scale(-1 1)">{half}</g>
+      <path d="M88 138 C96 132 104 132 112 138 C110 148 104 152 100 152 C96 152 90 148 88 138 Z" fill={fur} />
     </g>
   );
 }

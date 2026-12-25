@@ -52,7 +52,7 @@ spacing:
   gutter: "clamp(1rem, 2.4vw, 2rem)"
   rail: "clamp(3.25rem, 8vw, 7.25rem)"
   nav-height: "5.25rem"
-  section-pad: "clamp(4rem, 12vh, 8rem)"
+  section-pad: "clamp(3.5rem, 9vh, 6rem)"
 components:
   cartouche-card:
     backgroundColor: "{colors.paper}"
@@ -103,7 +103,7 @@ components:
 
 The whole site is one flat, hot-vermilion print. Everything is two-dimensional: a single red (`shu`) carries the big type, the fills and the art, a warm washi paper holds the quiet sections, and a warm brown-black ink draws the details. Nothing has a drop shadow, a gradient surface or a 3D transform. Depth is made the way a woodblock printer makes it: by switching the whole sheet between red-on-paper and paper-on-red, by overlapping plates, and by a fine film of print grain over the lot.
 
-The world is feudal Japan told by two pandas. **SneakyPandas** is the clan, and its crest (a panda mon) is the one logo, used as the About crest, the contact seal, the favicon and the page-transition stamp. The two founders are its warriors. **Nakul, "the strategist",** is the general: red lacquer plates over black, a tall helmet crowned with a sweeping crescent, a moon mon. **Siddhi, "the mischief",** is the shinobi: ink-black kit, a red hood and scarf with streaming tails, a shuriken pinned to the brow, a sakura mon. Both begin bare-headed in a straw hat and *suit up*: hat lifts off, neck guard drops, helmet lands, crest blooms, mask clicks on, plates swing in. The hero scrubs this across a long pinned scroll, and the Meet the Masters cards replay it on hover.
+The world is feudal Japan told by two pandas. **SneakyPandas** is the clan, and its crest (the Twins: two pandas circling in a ring, each the other's negative) is the one logo, used as the About crest, the contact seal, the favicon and the page-transition stamp. The two founders are its warriors. **Nakul, "the strategist",** is the general: red lacquer plates over black, a tall helmet crowned with a sweeping crescent, a moon mon. **Siddhi, "the mischief",** is the shinobi: ink-black kit, a red hood and scarf with streaming tails, a shuriken pinned to the brow, a sakura mon. Both begin bare-headed in a straw hat and *suit up*: hat lifts off, neck guard drops, helmet lands, crest blooms, mask clicks on, plates swing in. The hero scrubs this across a long pinned scroll, and the Meet the Masters cards replay it on hover.
 
 Japanese is garnish, never load-bearing. Katakana sits under names, one-stroke kanji number the five steps of the Way, and a curtain stamp carries a two-character mark. All of it is redundant with English that carries the real meaning. The language of the site is English only.
 
@@ -164,7 +164,7 @@ A one-hue palette. Red does all the shouting; the neutrals are warm, never grey 
 
 Every section is a **frame**: a three-column grid `[rail | body | rail]` where the rails are `clamp(3.25rem, 8vw, 7.25rem)` wide, separated from the body by 1px hairlines. Rotated rail labels sit in them: a counter like "05 / 08" near the top and the chapter name lower down, riding sticky so they travel with the viewport and clip to their own section. Below 768px the rails and their labels vanish and the body takes the full width (rail = 0).
 
-Sections alternate between paper and red ground, and the order is the story: Hero (pinned), About, Base (territory map), Arts, Marquee, Conquests (work), Way, Masters, Pact (pricing, seal, FAQ), Footer. Content is centred on a poster axis rather than left-aligned; cards in the Arts grid stagger vertically in alternating columns. Vertical rhythm is generous: `clamp(4rem, 12vh, 8rem)` of padding around major blocks and ~`clamp(2.5rem, 7vh, 4.5rem)` between a title and what it introduces.
+Sections alternate between paper and red ground, and the order is the story: Hero (pinned), About, Base (territory map), Arts, Marquee, Conquests (work), Way, Masters, Pact (pricing, seal, FAQ), Footer. Content is centred on a poster axis rather than left-aligned; cards in the Arts grid stagger vertically in alternating columns. Vertical rhythm is generous: `clamp(3.5rem, 9vh, 6rem)` of padding around major blocks and ~`clamp(2.25rem, 6vh, 3.75rem)` between a title and what it introduces, so a title always shares the screen with its content.
 
 The nav is a fixed three-up bar (Menu, Work, Contact) 5.25rem tall (4rem on mobile). It shows over anything, takes the section's tone (paper text over red, red on paper), tucks away when scrolling down and returns on scroll up. The Menu opens a full-screen overlay of three cards (studio, Nakul, Siddhi) that glide to their targets.
 
@@ -200,7 +200,10 @@ A notched fill inside a 1px notched outline, with 8–10px of paper between the 
 - **Art slot:** 3:4 notched window holding a looping geometric pattern (orbit, blocks, coins, waves) in GSAP-driven SVG.
 
 ### Accordion Row (work list, FAQ)
-A year or index + title, ruled by hairlines. Hover floods the row red from the bottom (`scaleY` origin bottom, 500ms ease-out) and flips type to paper. Click unfolds a red panel (one open at a time): body copy at left, notched image windows wiping up in sequence at right. The plus marker rotates 135° into a cross. Rows slide in from the left on first view.
+A year or index + title, ruled by hairlines. Hover floods the row red from the bottom (`scaleY` origin bottom, 500ms ease-out) and flips type to paper. Click unfolds a red panel (one open at a time): body copy at left, notched image windows wiping up in sequence at right. The plus marker rotates 135° into a cross. Rows slide in from the left on first view. In the work list a closed row shows its cover in a notched frame that trails the pointer (`CoverPeek`, mouse only).
+
+### Territory Map
+Voronoi provinces cut to the exact size of their box, one studio fact in each. Under a mouse a province floods with ink from where it was entered and shoulders its neighbours aside; the dojo never moves.
 
 ### Tags and Chips
 - **Solid tag:** red block, paper uppercase label (role names on the profile card).
@@ -214,7 +217,7 @@ Three wide-weight links centred in thirds. Underline is a 0.12em bar that scales
 On fine pointers, a small ink dot plus a trailing ring. Over anything labelled (`data-cursor`) the ring swells into a red seal stamped with its word ("Open", "Go", "Write", "Copy"); over red surfaces it flips to paper. Over a founder's name it becomes a round photo of them. Hidden entirely on touch.
 
 ### Seal CTA (the one action)
-The clan crest on a 12.5rem red disc. Hover rotates it -8° and scales it 1.05. A shockwave ring pulses on reveal. It opens `mailto:` to both founders; the emails beneath are click-to-copy.
+The clan crest on a 12.5rem red disc. Hover gives it a half-turn (the Twins look the same either way up) and scales it 1.05. A shockwave ring pulses on reveal. It opens `mailto:` to both founders; the emails beneath are click-to-copy.
 
 ### Marquee
 Two counter-running rows of giant type, with velocity-driven speed and skew from scroll.
@@ -236,7 +239,7 @@ Pinned title card. The name climbs out of masks on load; on scroll the name ease
 - **Do** give each section one giant Anton word and a small wide kicker above it.
 - **Do** use the 3-column frame (rails + body) with hairlines, rotated labels and "NN / 08" counters for every section.
 - **Do** draw the two founders as distinct warriors: Nakul the red-plated general with a crescent, Siddhi the black-and-red shinobi with a shuriken. Never swap or merge their kit.
-- **Do** use the one clan crest (the panda mon) for logo, favicon, seal and curtain.
+- **Do** use the one clan crest (the Twins) for logo, favicon, seal, curtain and link preview. The unused concepts stay in `brand/logos/`.
 - **Do** keep type, photo and price swaps in single files: `src/styles/fonts.css`, `src/config/site.ts`, `src/data/pricing.ts`.
 - **Do** honour `prefers-reduced-motion`: static layouts, no overlaps, no pinned scrub.
 - **Do** write in the panda's confident, playful, first-person-plural voice.

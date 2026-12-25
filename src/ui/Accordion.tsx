@@ -1,10 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { gsap, useGSAP, prefersReduced, ScrollTrigger } from "../lib/gsap";
+import { CoverPeek, type Peek } from "./CoverPeek";
 
 /**
  * "Pivotal moments" list: year + title rows ruled by hairlines. Hover floods a
  * row red from the bottom; click unfolds it (one open at a time) and its
- * images wipe up in sequence.
+ * images wipe up in sequence. Closed rows with an image show it at the pointer.
  */
 export type AccordionItem = {
   key: string;
@@ -72,7 +73,10 @@ export function Accordion({ items, className = "" }: { items: AccordionItem[]; c
     setOpen(next);
   });
 
+  const covers: Peek[] = items.flatMap((it) => (it.images?.length ? [{ key: it.key, src: it.images[0].src, pos: it.images[0].pos }] : []));
+
   return (
+    <>
     <ul ref={ref} className={`border-t border-[var(--line)] ${className}`}>
       {items.map((it) => {
         const isOpen = open === it.key;
@@ -84,6 +88,7 @@ export function Accordion({ items, className = "" }: { items: AccordionItem[]; c
               aria-expanded={isOpen}
               aria-controls={`acc-${it.key}`}
               onClick={() => toggle(it.key)}
+              data-peek={!isOpen && it.images?.length ? it.key : undefined}
               data-cursor={isOpen ? "Close" : "Open"}
             >
               <span className="acc-flood pointer-events-none absolute inset-0 -z-[1] origin-bottom scale-y-0 bg-shu transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-y-100 group-[.is-open]:scale-y-100" />
@@ -119,5 +124,8 @@ export function Accordion({ items, className = "" }: { items: AccordionItem[]; c
         );
       })}
     </ul>
+    {/* after the list: it needs the list in place when it mounts */}
+    {covers.length > 0 && <CoverPeek list={ref} covers={covers} />}
+    </>
   );
 }

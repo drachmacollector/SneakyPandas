@@ -3,6 +3,7 @@ import { gsap, useGSAP, ScrollTrigger } from "../lib/gsap";
 import { useJump, type Dest } from "../lib/jump";
 import { lockScroll } from "../lib/scroll";
 import { nav } from "../data/content";
+import { site } from "../config/site";
 import { Mon } from "../art/Mon";
 import { Cartouche } from "../ui/Cartouche";
 
@@ -152,7 +153,7 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
           </li>
         ))}
       </ul>
-      <p className="t-label shrink-0 border-t border-[var(--line)] py-4 text-center text-shu-deep">sneakypandas.dev</p>
+      <p className="t-label shrink-0 border-t border-[var(--line)] py-4 text-center text-shu-deep">{new URL(site.url).host}</p>
     </div>
   );
 }

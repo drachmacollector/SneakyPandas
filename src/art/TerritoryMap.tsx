@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReduced } from "../lib/gsap";
 import type { Stat } from "../data/content";
 
@@ -9,6 +9,9 @@ import type { Stat } from "../data/content";
  *
  * The map is drawn to the exact size of its box, never cropped or stretched,
  * and re-cut into 2, 3 or 4 columns to suit it, so every fact always shows.
+ *
+ * Under a mouse a province floods with ink from the point it was entered,
+ * and shoulders its neighbours aside. The dojo never moves.
  */
 type Pt = [number, number];
 type Size = { w: number; h: number };
@@ -119,7 +122,9 @@ function survey({ w, h }: Size, facts: Stat[]) {
 export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]; capital: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
+  const svg = useRef<SVGSVGElement>(null);
   const seen = useRef(false);
+  const uid = useId().replace(/:/g, "");
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -136,8 +141,43 @@ export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]
 
   const map = useMemo(() => size && survey(size, facts), [size, facts]);
 
+  const { contextSafe } = useGSAP({ scope: ref });
+
+  const settle = contextSafe((hot: number | null) => {
+    if (!map || !size) return;
+    const d = prefersReduced() ? 0 : 1;
+    const q = gsap.utils.selector(ref);
+    const reach = Math.max(size.w, size.h) * 0.5;
+    const away = (i: number) => {
+      if (hot === null || i === hot || !map.cells[i].fact || !d) return { x: 0, y: 0 };
+      const [a, b] = [map.cells[hot].c, map.cells[i].c];
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const l = Math.hypot(dx, dy) || 1;
+      const push = 11 * Math.max(0, 1 - l / reach);
+      return { x: (dx / l) * push, y: (dy / l) * push };
+    };
+    // the plate and the words on it are separate layers that travel together
+    for (const el of q(".tm-plate, .tm-fact") as HTMLElement[]) {
+      const i = Number(el.dataset.i);
+      gsap.to(el, { ...away(i), duration: 0.7 * d, ease: hot === null ? "elastic.out(1, 0.55)" : "settle", overwrite: "auto" });
+      if (el.classList.contains("tm-plate") && i !== hot) gsap.to(el.querySelector(".tm-flood"), { attr: { r: 0 }, duration: 0.45 * d, ease: "power2.inOut", overwrite: true });
+    }
+  });
+
+  const press = contextSafe((i: number, e: PointerEvent<SVGGElement>) => {
+    const box = svg.current?.getBoundingClientRect();
+    if (e.pointerType !== "mouse" || !seen.current || !box || !size) return;
+    const flood = e.currentTarget.querySelector(".tm-flood");
+    const at = { cx: e.clientX - box.left, cy: e.clientY - box.top };
+    const r = Math.max(size.w, size.h) * 0.55;
+    gsap.fromTo(flood, { attr: { ...at, r: 0 } }, { attr: { ...at, r }, duration: prefersReduced() ? 0 : 0.8, ease: "power2.out", overwrite: true });
+    settle(i);
+  });
+  const release = () => settle(null);
+
   useGSAP(
     () => {
+      if (prefersReduced()) seen.current = true;
       if (!map || !size || prefersReduced()) return;
       const q = gsap.utils.selector(ref);
 
@@ -186,17 +226,23 @@ export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]
     <div ref={ref} className={`overflow-hidden bg-shu text-paper ${className}`}>
       {map && size && (
         <>
-          <svg viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <svg ref={svg} viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
             {map.cells.map((c, i) => (
-              <path key={i} className="tm-cell" data-dist={c.dist.toFixed(3)} d={c.d} fill={c.fact ? "var(--color-shu)" : "var(--color-paper)"} />
+              <g key={i} className="tm-plate" data-i={i} onPointerEnter={(e) => c.fact && press(i, e)} onPointerLeave={() => c.fact && release()}>
+                <clipPath id={`${uid}-${i}`}>
+                  <path d={c.d} />
+                </clipPath>
+                <path className="tm-cell" data-dist={c.dist.toFixed(3)} d={c.d} fill={c.fact ? "var(--color-shu)" : "var(--color-paper)"} />
+                <g clipPath={`url(#${uid}-${i})`}>
+                  <circle className="tm-flood" cx="0" cy="0" r="0" fill="var(--color-ink)" />
+                </g>
+                <path className="tm-edge" d={c.d} fill="none" stroke="var(--color-paper)" strokeOpacity="0.5" strokeWidth="1.6" strokeLinejoin="round" />
+              </g>
             ))}
-            {map.cells.map((c, i) => (
-              <path key={`e${i}`} className="tm-edge" d={c.d} fill="none" stroke="var(--color-paper)" strokeOpacity="0.5" strokeWidth="1.6" strokeLinejoin="round" />
-            ))}
-            <circle className="tm-disc" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="var(--color-paper)" opacity="0" />
-            <circle className="tm-ring" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
-            <circle className="tm-ring2" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
-            <g className="tm-castle" transform={`translate(${map.cap[0]} ${map.cap[1] + 4})`}>
+            <circle className="tm-disc pointer-events-none" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="var(--color-paper)" opacity="0" />
+            <circle className="tm-ring pointer-events-none" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
+            <circle className="tm-ring2 pointer-events-none" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
+            <g className="tm-castle pointer-events-none" transform={`translate(${map.cap[0]} ${map.cap[1] + 4})`}>
               <path d="M-30 -22 L30 -22 L20 -32 L-20 -32 Z M-24 -10 L24 -10 L16 -20 L-16 -20 Z M-18 2 L18 2 L12 -8 L-12 -8 Z" fill="var(--color-shu)" />
               <rect x="-10" y="2" width="20" height="14" fill="var(--color-shu)" />
               <rect x="-3" y="-40" width="6" height="8" fill="var(--color-shu)" />
@@ -205,14 +251,16 @@ export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]
               </text>
             </g>
           </svg>
-          <dl>
+          <dl className="pointer-events-none">
             {map.cells.map(
-              (c) =>
+              (c, i) =>
                 c.fact && (
                   <div
                     key={c.fact.label}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
-                    style={{ left: c.x, top: c.c[1], width: c.width }}
+                    data-i={i}
+                    // centred by layout, not a transform: the hover owns the transform
+                    className="tm-fact absolute grid h-0 place-content-center text-center"
+                    style={{ left: c.x - c.width / 2, top: c.c[1], width: c.width }}
                   >
                     <dt className="split-mask">
                       <span className="tm-label t-label block" data-dist={c.dist.toFixed(3)} style={{ fontSize: Math.max(11, map.type * 0.72) }}>
