@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { canHover } from "../lib/device";
 import { gsap, ScrollTrigger, useGSAP, prefersReduced } from "../lib/gsap";
 import type { Stat } from "../data/content";
 
@@ -140,6 +141,8 @@ export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]
   }, []);
 
   const map = useMemo(() => size && survey(size, facts), [size, facts]);
+  /** how far the radar ping reaches */
+  const ping = size ? Math.min(size.w, size.h) * 0.29 : 0;
 
   const { contextSafe } = useGSAP({ scope: ref });
 
@@ -181,21 +184,19 @@ export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]
       if (!map || !size || prefersReduced()) return;
       const q = gsap.utils.selector(ref);
 
-      // radar ping from the dojo icon. The circles are centred on the icon
-      // in the SVG itself and grow by their radius (no transforms), so they
-      // can never drift off the centre
-      const R = Math.min(size.w, size.h) * 0.29;
-      const ping = gsap.timeline({ repeat: -1, repeatDelay: 0.5, paused: true });
-      ping
-        .fromTo(q(".tm-disc"), { attr: { r: 0 }, opacity: 0.32 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
-        .fromTo(q(".tm-ring"), { attr: { r: 0 }, opacity: 0.9 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
-        .fromTo(q(".tm-ring2"), { attr: { r: 0 }, opacity: 0.9 }, { attr: { r: R }, opacity: 0, duration: 1.8, ease: "power2.out" }, 0.5);
-      const watch = () => seen.current && ScrollTrigger.isInViewport(ref.current as Element) && ping.play();
+      // radar ping from the dojo icon: full-size circles laid out around it that
+      // only scale and fade, so the map underneath is never redrawn
+      const radar = gsap.timeline({ repeat: -1, repeatDelay: 0.5, paused: true });
+      radar
+        .fromTo(q(".tm-disc"), { scale: 0, opacity: 0.32 }, { scale: 1, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
+        .fromTo(q(".tm-ring"), { scale: 0, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
+        .fromTo(q(".tm-ring2"), { scale: 0, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 1.8, ease: "power2.out" }, 0.5);
+      const watch = () => seen.current && ScrollTrigger.isInViewport(ref.current as Element) && radar.play();
       ScrollTrigger.create({
         trigger: ref.current,
         start: "top bottom",
         end: "bottom top",
-        onToggle: (self) => (self.isActive ? watch() : ping.pause()),
+        onToggle: (self) => (self.isActive ? watch() : radar.pause()),
       });
       // a resize re-cuts the map; the entrance only ever plays once
       if (seen.current) {
@@ -228,21 +229,32 @@ export function TerritoryMap({ facts, capital, className = "" }: { facts: Stat[]
         <>
           <svg ref={svg} viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
             {map.cells.map((c, i) => (
-              <g key={i} className="tm-plate" data-i={i} onPointerEnter={(e) => c.fact && press(i, e)} onPointerLeave={() => c.fact && release()}>
-                <clipPath id={`${uid}-${i}`}>
-                  <path d={c.d} />
-                </clipPath>
+              <g key={i} className="tm-plate" data-i={i} onPointerEnter={canHover && c.fact ? (e) => press(i, e) : undefined} onPointerLeave={canHover && c.fact ? release : undefined}>
                 <path className="tm-cell" data-dist={c.dist.toFixed(3)} d={c.d} fill={c.fact ? "var(--color-shu)" : "var(--color-paper)"} />
-                <g clipPath={`url(#${uid}-${i})`}>
-                  <circle className="tm-flood" cx="0" cy="0" r="0" fill="var(--color-ink)" />
-                </g>
+                {canHover && (
+                  <>
+                    <clipPath id={`${uid}-${i}`}>
+                      <path d={c.d} />
+                    </clipPath>
+                    <g clipPath={`url(#${uid}-${i})`}>
+                      <circle className="tm-flood" cx="0" cy="0" r="0" fill="var(--color-ink)" />
+                    </g>
+                  </>
+                )}
                 <path className="tm-edge" d={c.d} fill="none" stroke="var(--color-paper)" strokeOpacity="0.5" strokeWidth="1.6" strokeLinejoin="round" />
               </g>
             ))}
-            <circle className="tm-disc pointer-events-none" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="var(--color-paper)" opacity="0" />
-            <circle className="tm-ring pointer-events-none" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
-            <circle className="tm-ring2 pointer-events-none" cx={map.cap[0]} cy={map.cap[1]} r="0" fill="none" stroke="var(--color-paper)" strokeWidth="3" opacity="0" />
-            <g className="tm-castle pointer-events-none" transform={`translate(${map.cap[0]} ${map.cap[1] + 4})`}>
+          </svg>
+          {["tm-disc bg-paper", "tm-ring border-[3px] border-paper", "tm-ring2 border-[3px] border-paper"].map((c) => (
+            <span
+              key={c}
+              className={`${c} pointer-events-none absolute rounded-full opacity-0`}
+              style={{ left: map.cap[0] - ping, top: map.cap[1] - ping, width: ping * 2, height: ping * 2 }}
+              aria-hidden="true"
+            />
+          ))}
+          <svg viewBox={`0 0 ${size.w} ${size.h}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+            <g className="tm-castle" transform={`translate(${map.cap[0]} ${map.cap[1] + 4})`}>
               <path d="M-30 -22 L30 -22 L20 -32 L-20 -32 Z M-24 -10 L24 -10 L16 -20 L-16 -20 Z M-18 2 L18 2 L12 -8 L-12 -8 Z" fill="var(--color-shu)" />
               <rect x="-10" y="2" width="20" height="14" fill="var(--color-shu)" />
               <rect x="-3" y="-40" width="6" height="8" fill="var(--color-shu)" />

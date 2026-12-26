@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { gsap, useGSAP, prefersReduced } from "../lib/gsap";
+import { canHover } from "../lib/device";
+import { gsap, useGSAP, ScrollTrigger, prefersReduced } from "../lib/gsap";
 import { PandaWarrior, type PandaVariant } from "../art/PandaWarrior";
 import { Petals } from "../art/Petals";
 import { whenEntered } from "../lib/entrance";
@@ -53,14 +54,23 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
         .from(q(".hero-rail .rail-text"), { opacity: 0, duration: 0.9 }, 0.5);
       const cancelEntrance = whenEntered(() => entrance.play());
 
-      /* ── eyes: follow the pointer, blink now and then ───────────── */
+      /* ── out of sight, out of work: the About sheet has covered it ─ */
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top bottom",
+        end: "bottom 60%",
+        onToggle: (self) => (wrap.style.visibility = self.isActive ? "" : "hidden"),
+      });
+
+      /* ── eyes: follow the cursor ────────────────────────────────── */
       const px = gsap.quickTo(pupils, "x", { duration: 0.6, ease: "power3" });
       const py = gsap.quickTo(pupils, "y", { duration: 0.6, ease: "power3" });
       const onMove = (e: PointerEvent) => {
         px(gsap.utils.clamp(-9, 9, ((e.clientX / window.innerWidth) * 2 - 1) * 9));
         py(gsap.utils.clamp(-6, 6, ((e.clientY / window.innerHeight) * 2 - 1) * 6));
       };
-      window.addEventListener("pointermove", onMove);
+      if (canHover) window.addEventListener("pointermove", onMove);
+
       /* ── armour-up (outer layers only), scrubbed ───────────────── */
       const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) * 16 || 84;
       const mobile = () => window.innerWidth < 768;
@@ -88,17 +98,17 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
           },
           0,
         )
-        .fromTo(q(".pw-hat"), { y: 0, opacity: 1 }, { y: -140, opacity: 0, duration: 0.16, ease: "power1.inOut", immediateRender: false }, 0.08)
-        .fromTo(q(".pw-shikoro"), { opacity: 0, scaleY: 0.15, svgOrigin: "400 440" }, { opacity: 1, scaleY: 1, duration: 0.2, ease: "power2.out" }, 0.22)
-        .fromTo(q(".pw-kabuto"), { opacity: 0, y: -420 }, { opacity: 1, duration: 0.03 }, 0.18)
-        .to(q(".pw-kabuto"), { y: 0, duration: 0.26, ease: "back.out(1.1)" }, 0.18)
-        .fromTo(q(".pw-ears-top"), { opacity: 0, scale: 0.6, svgOrigin: "400 330" }, { opacity: 1, scale: 1, duration: 0.12, ease: "back.out(1.8)" }, 0.4)
-        .fromTo(q(".pw-maedate"), { opacity: 0, scale: 0.2, rotation: -35, svgOrigin: "400 450" }, { opacity: 1, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(1.5)" }, 0.44)
-        .fromTo(q(".pw-menpo"), { opacity: 0, y: 110 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 0.48)
-        .fromTo(q(".pw-yodare"), { opacity: 0, scaleY: 0.2, svgOrigin: "400 690" }, { opacity: 1, scaleY: 1, duration: 0.14, ease: "power2.out" }, 0.54)
-        .fromTo(q(".pw-do"), { opacity: 0, y: 260 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.58)
-        .fromTo(q(".pw-sode-l"), { opacity: 0, x: -220, rotation: -34, svgOrigin: "290 800" }, { opacity: 1, x: 0, rotation: 0, duration: 0.22, ease: "back.out(1.1)" }, 0.64)
-        .fromTo(q(".pw-sode-r"), { opacity: 0, x: 220, rotation: 34, svgOrigin: "510 800" }, { opacity: 1, x: 0, rotation: 0, duration: 0.22, ease: "back.out(1.1)" }, 0.68)
+        .fromTo(q(".pw-hat"), { yPercent: 0, opacity: 1 }, { yPercent: -14, opacity: 0, duration: 0.16, ease: "power1.inOut", immediateRender: false }, 0.08)
+        .fromTo(q(".pw-shikoro"), { opacity: 0, scaleY: 0.15, transformOrigin: "50% 44%" }, { opacity: 1, scaleY: 1, duration: 0.2, ease: "power2.out" }, 0.22)
+        .fromTo(q(".pw-kabuto"), { opacity: 0, yPercent: -42 }, { opacity: 1, duration: 0.03 }, 0.18)
+        .to(q(".pw-kabuto"), { yPercent: 0, duration: 0.26, ease: "back.out(1.1)" }, 0.18)
+        .fromTo(q(".pw-ears-top"), { opacity: 0, scale: 0.6, transformOrigin: "50% 33%" }, { opacity: 1, scale: 1, duration: 0.12, ease: "back.out(1.8)" }, 0.4)
+        .fromTo(q(".pw-maedate"), { opacity: 0, scale: 0.2, rotation: -35, transformOrigin: "50% 45%" }, { opacity: 1, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(1.5)" }, 0.44)
+        .fromTo(q(".pw-menpo"), { opacity: 0, yPercent: 11 }, { opacity: 1, yPercent: 0, duration: 0.18, ease: "power2.out" }, 0.48)
+        .fromTo(q(".pw-yodare"), { opacity: 0, scaleY: 0.2, transformOrigin: "50% 69%" }, { opacity: 1, scaleY: 1, duration: 0.14, ease: "power2.out" }, 0.54)
+        .fromTo(q(".pw-do"), { opacity: 0, yPercent: 26 }, { opacity: 1, yPercent: 0, duration: 0.2, ease: "power2.out" }, 0.58)
+        .fromTo(q(".pw-sode-l"), { opacity: 0, xPercent: -27.5, rotation: -34, transformOrigin: "36.25% 80%" }, { opacity: 1, xPercent: 0, rotation: 0, duration: 0.22, ease: "back.out(1.1)" }, 0.64)
+        .fromTo(q(".pw-sode-r"), { opacity: 0, xPercent: 27.5, rotation: 34, transformOrigin: "63.75% 80%" }, { opacity: 1, xPercent: 0, rotation: 0, duration: 0.22, ease: "back.out(1.1)" }, 0.68)
         .to(q(".hero-shade"), { opacity: 1, duration: 0.2 }, 0.8)
         .to({}, { duration: 0.1 });
 
@@ -119,7 +129,7 @@ export function Hero({ kana, lines, variant, railLeft, railRight, index, title }
           <HeroRail side="right" index={index} label={railRight} />
         </div>
 
-        <Petals count={18} />
+        <Petals count={window.innerWidth < 768 ? 10 : 18} />
 
         <h1 className="hero-intro absolute inset-x-0 z-[1] flex flex-col items-center text-center opacity-0" style={{ top: "var(--title-top)" }}>
           <span className="split-mask block">

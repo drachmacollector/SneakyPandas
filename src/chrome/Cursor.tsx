@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canHover } from "../lib/device";
 import { gsap } from "../lib/gsap";
 
 /**
@@ -16,10 +17,9 @@ export function Cursor() {
   const [label, setLabel] = useState("");
   const [img, setImg] = useState("");
   const [photoOn, setPhotoOn] = useState(false);
-  const [enabled] = useState(() => window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 
   useEffect(() => {
-    if (!enabled || !dot.current || !ring.current) return;
+    if (!canHover || !dot.current || !ring.current) return;
     document.documentElement.classList.add("has-cursor");
     gsap.set([dot.current, ring.current], { xPercent: -50, yPercent: -50, x: -200, y: -200 });
     const dx = gsap.quickTo(dot.current, "x", { duration: 0.08, ease: "power3" });
@@ -108,9 +108,9 @@ export function Cursor() {
       document.removeEventListener("pointerleave", leave);
       document.removeEventListener("pointerenter", enter);
     };
-  }, [enabled]);
+  }, []);
 
-  if (!enabled) return null;
+  if (!canHover) return null;
   return (
     <>
       <div

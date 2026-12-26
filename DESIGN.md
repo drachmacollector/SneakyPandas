@@ -176,7 +176,7 @@ Founder detail lives in the single page, not on its own routes: `/#nakul` and `/
 
 1. **Tone flips**: the whole section switches between red and paper.
 2. **Overlap**: the About sheet slides up over the still-pinned hero (a `-70svh` margin overlap).
-3. **Print grain**: a fixed, `multiply`-blended fractal-noise layer at 13% opacity over the entire page, so flat fills feel inked rather than rendered.
+3. **Print grain**: a fixed, `multiply`-blended fractal-noise layer at 13% opacity over the entire page, so flat fills feel inked rather than rendered. Touch screens print the same grain unblended: blending re-reads the whole screen on every scrolled frame.
 4. **The curtain**: a red panel wipes up over the page during jump navigation with the clan crest spinning in, a stage change rather than a surface.
 
 ### Named Rules
@@ -251,4 +251,5 @@ Pinned title card. The name climbs out of masks on load; on scroll the name ease
 - **Don't**  write any Hindi or Marathi. English is the site language.
 - **Don't** use stock-agency phrasing, lorem ipsum, or emoji as icons.
 - **Don't** present a starting price as a fixed quote: tiers say "from". Concept projects stay labelled as concept pieces.
+- **Don't** wire a hover effect without checking `canHover` (`src/lib/device.ts`), or leave a loop running off screen. Loops and scrubs move whole elements (transform, opacity); animating shapes inside a large SVG repaints all of it, which phones can't keep up with.
 - **Don't** animate for decoration alone; every move is part of the scroll story or answers a pointer.

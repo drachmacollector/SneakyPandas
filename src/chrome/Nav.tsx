@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, ScrollTrigger } from "../lib/gsap";
+import { canHover } from "../lib/device";
 import { useJump, type Dest } from "../lib/jump";
 import { lockScroll } from "../lib/scroll";
 import { nav } from "../data/content";
@@ -29,13 +30,42 @@ export function Nav() {
         if (y < 120 || self.direction === -1) show(0);
         else if (y - last > 4) show(-102);
         last = y;
-        const probe = document.elementFromPoint(window.innerWidth / 2, (bar.current?.offsetHeight ?? 80) + 4);
-        const sec = probe?.closest<HTMLElement>("[data-tone]");
-        setTone(sec?.dataset.tone === "red" ? "red" : "paper");
       },
     });
     return () => st.kill();
   });
+
+  // which section is under the bar? The browser reports it as sections cross a
+  // hairline just below the bar, so nothing has to be measured while scrolling
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-tone]")];
+    const under = new Set<Element>();
+    let io: IntersectionObserver | undefined;
+    const watch = () => {
+      io?.disconnect();
+      under.clear();
+      const line = (bar.current?.offsetHeight ?? 80) + 4;
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) under.add(e.target);
+            else under.delete(e.target);
+          }
+          // later sections slide over earlier ones, and inner ones over outer
+          const top = sections.findLast((s) => under.has(s));
+          if (top) setTone(top.dataset.tone === "red" ? "red" : "paper");
+        },
+        { rootMargin: `${-line}px 0px ${line + 1 - window.innerHeight}px 0px` },
+      );
+      sections.forEach((s) => io?.observe(s));
+    };
+    watch();
+    window.addEventListener("resize", watch);
+    return () => {
+      io?.disconnect();
+      window.removeEventListener("resize", watch);
+    };
+  }, []);
 
   const hop = (d: Dest) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -106,6 +136,7 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open, onClose]);
 
   const hover = contextSafe((card: HTMLElement, on: boolean) => {
+    if (!canHover) return;
     const q = gsap.utils.selector(card);
     gsap.to(q(".mc-flood"), { scaleY: on ? 1 : 0, duration: 0.6, ease: "cut", overwrite: true });
     gsap.to(q(".mc-mon"), { scale: on ? 1 : 0.4, rotation: on ? 0 : -120, opacity: on ? 1 : 0, duration: 0.7, ease: on ? "back.out(1.7)" : "power2.in", overwrite: true });

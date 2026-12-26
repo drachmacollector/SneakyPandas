@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { canHover } from "../lib/device";
 import { gsap, useGSAP, prefersReduced } from "../lib/gsap";
 import { Frame } from "../ui/Frame";
 import { BigWord } from "../ui/BigWord";
@@ -44,7 +45,8 @@ export function Arts({
           .fromTo(art, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 1, ease: "cut" }, "<0.1")
           .from(art?.firstElementChild ?? [], { yPercent: 30, scale: 1.2, duration: 1.2, ease: "settle" }, "<")
           .from(c.querySelectorAll(".arts-txt"), { y: 20, opacity: 0, duration: 0.7, ease: "settle", stagger: 0.06 }, "<0.4");
-        // column drift
+        // column drift; phones stack the cards, so there are no columns to drift
+        if (window.innerWidth < 768) return;
         const speed = [-8, 6, -4, 9][i % 4];
         gsap.fromTo(c, { yPercent: -speed }, { yPercent: speed, ease: "none", scrollTrigger: { trigger: q(".arts-grid")[0], start: "top bottom", end: "bottom top", scrub: true } });
       });
@@ -53,7 +55,7 @@ export function Arts({
   );
 
   const hover = (el: HTMLElement, on: boolean) => {
-    if (prefersReduced()) return;
+    if (!canHover || prefersReduced()) return;
     gsap.to(el.querySelector(".arts-art svg"), { scale: on ? 1.08 : 1, duration: 0.8, ease: "settle" });
     gsap.to(el.querySelector(".arts-inner"), { y: on ? -8 : 0, duration: 0.6, ease: "settle" });
   };

@@ -7,7 +7,7 @@ export type Peek = { key: string; src: string; pos?: string };
  * The cover that trails the pointer down a list. Rows opt in with
  * `data-peek={key}`; the frame follows with a little weight, leans into the
  * direction of travel, and each new cover wipes up over the last one.
- * Mouse only: phones unfold the row instead.
+ * Mouse only (the list leaves it out otherwise): phones unfold the row instead.
  */
 export function CoverPeek({ list, covers }: { list: RefObject<HTMLElement | null>; covers: Peek[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ export function CoverPeek({ list, covers }: { list: RefObject<HTMLElement | null
     () => {
       const el = ref.current;
       const root = list.current;
-      if (!el || !root || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      if (!el || !root) return;
       ScrollTrigger.create({ trigger: root, start: "top bottom+=100%", once: true, onEnter: () => setNear(true) });
 
       const still = prefersReduced();

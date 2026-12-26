@@ -3,7 +3,8 @@ import { gsap, useGSAP, ScrollTrigger } from "../lib/gsap";
 
 /**
  * Looping geometric card art (viewBox 300×400). Each kind owns a tiny GSAP
- * loop that only runs while the card is on screen.
+ * loop that only runs while the card is on screen. Redrawing a card is dear on
+ * a phone, so there only the one crossing the middle of the screen moves.
  */
 export type PatternKind = "orbit" | "blocks" | "coins" | "waves" | "gourd" | "eclipse";
 
@@ -61,10 +62,11 @@ export function Pattern({ kind, className }: { kind: PatternKind; className?: st
           .to({}, { duration: 0.4 });
       }
 
+      const phone = window.innerWidth < 768;
       ScrollTrigger.create({
         trigger: svg,
-        start: "top bottom",
-        end: "bottom top",
+        start: phone ? "top 50%" : "top bottom",
+        end: phone ? "bottom 50%" : "bottom top",
         onToggle: (self) => (self.isActive ? tl.play() : tl.pause()),
       });
     },

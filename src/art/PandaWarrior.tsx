@@ -1,14 +1,19 @@
-import { useId, type CSSProperties } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { EYE, HEAD, NOSE, PATCH } from "./pandaPaths";
 
 /**
- * Flat 2D panda samurai, built as layered inline SVG so GSAP can "armor up"
- * each piece. Every animatable layer carries a `pw-*` class:
+ * Flat 2D panda samurai. Every piece that moves is a full-size SVG of its own,
+ * stacked on the others, so "armouring up" only slides finished drawings
+ * around: inside a single SVG each frame would repaint the whole panda, which
+ * a phone can't keep up with. The layers carry `pw-*` classes:
  *
- *   base   : pw-body pw-head pw-ears pw-patches pw-eyes pw-pupils
- *            pw-nose pw-mouth pw-hat
+ *   base   : pw-body pw-face (pw-head pw-ears pw-patches pw-eyes pw-pupils
+ *            pw-nose pw-mouth) pw-hat
  *   armour : pw-shikoro pw-do pw-sode-l pw-sode-r pw-kabuto pw-maedate
  *            pw-fuki pw-menpo pw-yodare
+ *
+ * Move them in percent of the panda (800 x 1000 units), e.g. 80 units down is
+ * `yPercent: 8` and the point 400 450 is `transformOrigin: "50% 45%"`.
  *
  * `armored` sets the static end state (used by cards / reduced motion).
  */
@@ -34,7 +39,15 @@ const C = {
 
 const mirror = "translate(800 0) scale(-1 1)";
 
-export function PandaWarrior({ variant = "studio", armored = false, className, style, title }: Props) {
+function Layer({ name, style, children }: { name: string; style?: CSSProperties; children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 800 1000" className={`${name} absolute inset-0 h-full w-full overflow-visible`} style={style}>
+      {children}
+    </svg>
+  );
+}
+
+export function PandaWarrior({ variant = "studio", armored = false, className = "", style, title }: Props) {
   const uid = useId().replace(/:/g, "");
   const id = (n: string) => `${uid}-${n}`;
   const hidden = armored ? undefined : { opacity: 0 };
@@ -47,57 +60,16 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
       : { plate: C.ink, plateLine: C.paper, trim: C.shu };
 
   return (
-    <svg
-      viewBox="0 0 800 1000"
-      className={className}
+    <div
+      className={`relative aspect-[4/5] ${className}`}
       style={style}
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
       data-variant={variant}
-      overflow="visible"
     >
-      <defs>
-        <linearGradient id={id("face")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--color-paper)" />
-          <stop offset="0.58" stopColor="var(--color-paper)" />
-          <stop offset="1" stopColor="var(--color-blush)" />
-        </linearGradient>
-        <linearGradient id={id("neck")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--color-shu)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="var(--color-blush)" />
-        </linearGradient>
-        <linearGradient id={id("menpo")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--color-shu)" />
-          <stop offset="1" stopColor="var(--color-shu-dark)" />
-        </linearGradient>
-        <linearGradient id={id("do")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.55" stopColor="var(--color-paper)" />
-          <stop offset="1" stopColor="var(--color-blush)" />
-        </linearGradient>
-        <pattern id={id("lattice")} width="34" height="40" patternUnits="userSpaceOnUse">
-          <path d="M0 20 Q17 0 34 20 Q17 40 0 20 Z" fill="none" stroke="var(--color-paper)" strokeWidth="1.6" opacity="0.6" />
-        </pattern>
-        <pattern id={id("lace")} width="26" height="22" patternUnits="userSpaceOnUse">
-          <path d="M0 11 H26" stroke="var(--color-paper)" strokeWidth="1.4" opacity="0.5" />
-          <circle cx="13" cy="11" r="2.6" fill="var(--color-shu)" />
-        </pattern>
-        <clipPath id={id("bodyclip")}>
-          <path d={BODY} />
-        </clipPath>
-        <clipPath id={id("headclip")}>
-          <path d={HEAD} />
-        </clipPath>
-        <clipPath id={id("eyeL")}>
-          <path d={EYE} />
-        </clipPath>
-        <clipPath id={id("eyeR")}>
-          <path d={EYE} transform={mirror} />
-        </clipPath>
-      </defs>
-
       {/* ── armour: neck guard behind the head ─────────────────────────── */}
-      <g className="pw-shikoro" style={hidden}>
+      <Layer name="pw-shikoro" style={hidden}>
         {variant === "siddhi" ? (
           // shinobi hood drape, falling to the shoulders
           <g>
@@ -119,10 +91,48 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             </g>
           ))
         )}
-      </g>
+      </Layer>
 
       {/* ── kimono body ───────────────────────────────────────────────── */}
-      <g className="pw-body">
+      <Layer name="pw-body">
+        <defs>
+          <linearGradient id={id("face")} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--color-paper)" />
+            <stop offset="0.58" stopColor="var(--color-paper)" />
+            <stop offset="1" stopColor="var(--color-blush)" />
+          </linearGradient>
+          <linearGradient id={id("neck")} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--color-shu)" stopOpacity="0.55" />
+            <stop offset="1" stopColor="var(--color-blush)" />
+          </linearGradient>
+          <linearGradient id={id("menpo")} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--color-shu)" />
+            <stop offset="1" stopColor="var(--color-shu-dark)" />
+          </linearGradient>
+          <linearGradient id={id("do")} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.55" stopColor="var(--color-paper)" />
+            <stop offset="1" stopColor="var(--color-blush)" />
+          </linearGradient>
+          <pattern id={id("lattice")} width="34" height="40" patternUnits="userSpaceOnUse">
+            <path d="M0 20 Q17 0 34 20 Q17 40 0 20 Z" fill="none" stroke="var(--color-paper)" strokeWidth="1.6" opacity="0.6" />
+          </pattern>
+          <pattern id={id("lace")} width="26" height="22" patternUnits="userSpaceOnUse">
+            <path d="M0 11 H26" stroke="var(--color-paper)" strokeWidth="1.4" opacity="0.5" />
+            <circle cx="13" cy="11" r="2.6" fill="var(--color-shu)" />
+          </pattern>
+          <clipPath id={id("bodyclip")}>
+            <path d={BODY} />
+          </clipPath>
+          <clipPath id={id("headclip")}>
+            <path d={HEAD} />
+          </clipPath>
+          <clipPath id={id("eyeL")}>
+            <path d={EYE} />
+          </clipPath>
+          <clipPath id={id("eyeR")}>
+            <path d={EYE} transform={mirror} />
+          </clipPath>
+        </defs>
         <path d={BODY} fill={C.ink} />
         <g clipPath={`url(#${id("bodyclip")})`}>
           <rect x="0" y="760" width="800" height="240" fill={`url(#${id("lattice")})`} />
@@ -140,10 +150,10 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <circle r="6" fill={C.paper} />
           </g>
         ))}
-      </g>
+      </Layer>
 
       {/* ── armour: chest plate ──────────────────────────────────────── */}
-      <g className="pw-do" style={hidden}>
+      <Layer name="pw-do" style={hidden}>
         {variant === "siddhi" ? (
           // crossed shinobi straps with a shuriken buckle
           <g>
@@ -167,11 +177,11 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             )}
           </g>
         )}
-      </g>
+      </Layer>
 
       {/* ── armour: shoulder plates ──────────────────────────────────── */}
       {(["l", "r"] as const).map((s) => (
-        <g key={s} className={`pw-sode-${s}`} style={hidden}>
+        <Layer key={s} name={`pw-sode-${s}`} style={hidden}>
           {variant === "siddhi" ? (
             <g>
               {s === "r" && (
@@ -198,61 +208,63 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
               <path d="M48 916 C120 884 196 872 276 876" stroke={A.trim} strokeWidth="5" fill="none" />
             </g>
           )}
-        </g>
+        </Layer>
       ))}
 
       {/* ── neck + head ──────────────────────────────────────────────── */}
-      <path d="M350 676 L450 676 L456 772 L344 772 Z" fill={`url(#${id("neck")})`} />
+      <Layer name="pw-face">
+        <path d="M350 676 L450 676 L456 772 L344 772 Z" fill={`url(#${id("neck")})`} />
 
-      {/* ears sit behind the head in the bare state */}
-      <g className="pw-ears">
-        <circle cx="258" cy="368" r="68" fill={C.ink} />
-        <circle cx="542" cy="368" r="68" fill={C.ink} />
-        <circle cx="262" cy="372" r="30" fill={C.inkSoft} />
-        <circle cx="538" cy="372" r="30" fill={C.inkSoft} />
-      </g>
+        {/* ears sit behind the head in the bare state */}
+        <g className="pw-ears">
+          <circle cx="258" cy="368" r="68" fill={C.ink} />
+          <circle cx="542" cy="368" r="68" fill={C.ink} />
+          <circle cx="262" cy="372" r="30" fill={C.inkSoft} />
+          <circle cx="538" cy="372" r="30" fill={C.inkSoft} />
+        </g>
 
-      <g className="pw-head">
-        <path d={HEAD} fill={`url(#${id("face")})`} />
-        <ellipse cx="270" cy="628" rx="34" ry="17" fill={C.blush} opacity="0.85" />
-        <ellipse cx="530" cy="628" rx="34" ry="17" fill={C.blush} opacity="0.85" />
-      </g>
+        <g className="pw-head">
+          <path d={HEAD} fill={`url(#${id("face")})`} />
+          <ellipse cx="270" cy="628" rx="34" ry="17" fill={C.blush} opacity="0.85" />
+          <ellipse cx="530" cy="628" rx="34" ry="17" fill={C.blush} opacity="0.85" />
+        </g>
 
-      <g className="pw-patches">
-        <path d={PATCH} fill={C.ink} />
-        <path d={PATCH} fill={C.ink} transform={mirror} />
-      </g>
+        <g className="pw-patches">
+          <path d={PATCH} fill={C.ink} />
+          <path d={PATCH} fill={C.ink} transform={mirror} />
+        </g>
 
-      <g className="pw-eyes">
-        <path d={EYE} fill={C.paper} />
-        <path d={EYE} fill={C.paper} transform={mirror} />
-        <g clipPath={`url(#${id("eyeL")})`}>
-          <g className="pw-pupils">
-            <circle cx="322" cy="542" r="11" fill={C.ink} />
-            <circle cx="326" cy="537" r="3.2" fill={C.paper} />
+        <g className="pw-eyes">
+          <path d={EYE} fill={C.paper} />
+          <path d={EYE} fill={C.paper} transform={mirror} />
+          <g clipPath={`url(#${id("eyeL")})`}>
+            <g className="pw-pupils">
+              <circle cx="322" cy="542" r="11" fill={C.ink} />
+              <circle cx="326" cy="537" r="3.2" fill={C.paper} />
+            </g>
+          </g>
+          <g clipPath={`url(#${id("eyeR")})`}>
+            <g className="pw-pupils">
+              <circle cx="478" cy="542" r="11" fill={C.ink} />
+              <circle cx="482" cy="537" r="3.2" fill={C.paper} />
+            </g>
           </g>
         </g>
-        <g clipPath={`url(#${id("eyeR")})`}>
-          <g className="pw-pupils">
-            <circle cx="478" cy="542" r="11" fill={C.ink} />
-            <circle cx="482" cy="537" r="3.2" fill={C.paper} />
-          </g>
-        </g>
-      </g>
 
-      <g className="pw-nose">
-        <path d={NOSE} fill={C.ink} />
-      </g>
-      <g className="pw-mouth">
-        {variant === "nakul" ? (
-          <path d="M400 640 C378 630 342 636 318 664 C350 654 378 656 400 652 C422 656 450 654 482 664 C458 636 422 630 400 640 Z" fill={C.ink} />
-        ) : (
-          <path d="M400 632 L400 648 M376 654 C388 666 398 662 400 648 C402 662 412 666 424 654" stroke={C.ink} strokeWidth="6" strokeLinecap="round" fill="none" />
-        )}
-      </g>
+        <g className="pw-nose">
+          <path d={NOSE} fill={C.ink} />
+        </g>
+        <g className="pw-mouth">
+          {variant === "nakul" ? (
+            <path d="M400 640 C378 630 342 636 318 664 C350 654 378 656 400 652 C422 656 450 654 482 664 C458 636 422 630 400 640 Z" fill={C.ink} />
+          ) : (
+            <path d="M400 632 L400 648 M376 654 C388 666 398 662 400 648 C402 662 412 666 424 654" stroke={C.ink} strokeWidth="6" strokeLinecap="round" fill="none" />
+          )}
+        </g>
+      </Layer>
 
       {/* ── bare-state headgear ──────────────────────────────────────── */}
-      <g className="pw-hat" style={armored ? { opacity: 0 } : undefined}>
+      <Layer name="pw-hat" style={armored ? { opacity: 0 } : undefined}>
        <g className="pw-hat-in">
         {variant === "studio" && (
           <g>
@@ -278,10 +290,10 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
           </g>
         )}
        </g>
-      </g>
+      </Layer>
 
       {/* ── armour: mask + throat guard ──────────────────────────────── */}
-      <g className="pw-yodare" style={hidden}>
+      <Layer name="pw-yodare" style={hidden}>
         {variant === "siddhi" ? (
           // red neck scarf with a tail streaming out to the side
           <g>
@@ -296,8 +308,8 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <path d="M280 790 L520 790" stroke={variant === "nakul" ? C.ink : C.shu} strokeWidth="8" />
           </g>
         )}
-      </g>
-      <g className="pw-menpo" style={hidden}>
+      </Layer>
+      <Layer name="pw-menpo" style={hidden}>
         {variant === "siddhi" ? (
           // cloth mask, knotted behind
           <g>
@@ -317,10 +329,10 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <path d="M368 676 V692 M384 676 V692 M400 676 V692 M416 676 V692 M432 676 V692" stroke={C.paper} strokeWidth="3" />
           </g>
         )}
-      </g>
+      </Layer>
 
       {/* ── armour: helmet / hood ────────────────────────────────────── */}
-      <g className="pw-kabuto" style={hidden}>
+      <Layer name="pw-kabuto" style={hidden}>
         {variant === "siddhi" ? (
           <g>
             {/* hood: covers the crown and the cheeks, leaving the eye band */}
@@ -364,8 +376,8 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <path d="M180 460 L620 460 L616 488 L184 488 Z" fill={C.shu} />
           </g>
         )}
-      </g>
-      <g className="pw-maedate" style={hidden}>
+      </Layer>
+      <Layer name="pw-maedate" style={hidden}>
         {variant === "studio" && (
           <g>
             <path d="M400 478 C292 478 238 404 240 300 C242 246 262 204 292 184 C286 232 286 296 312 352 C338 404 372 426 400 428 C428 426 462 404 488 352 C514 296 514 232 508 184 C538 204 558 246 560 300 C562 404 508 478 400 478 Z" fill={C.paper} />
@@ -390,16 +402,16 @@ export function PandaWarrior({ variant = "studio", armored = false, className, s
             <circle cx="400" cy="444" r="8" fill={C.paper} />
           </g>
         )}
-      </g>
+      </Layer>
 
       {/* ears again, on top: in armour they poke through the helmet */}
-      <g className="pw-ears-top" style={hidden}>
+      <Layer name="pw-ears-top" style={hidden}>
         <circle cx="236" cy="312" r="52" fill={C.ink} />
         <circle cx="564" cy="312" r="52" fill={C.ink} />
         <circle cx="240" cy="316" r="22" fill={C.inkSoft} />
         <circle cx="560" cy="316" r="22" fill={C.inkSoft} />
-      </g>
-    </svg>
+      </Layer>
+    </div>
   );
 }
 

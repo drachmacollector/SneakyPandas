@@ -56,7 +56,7 @@ export function BigWord({ kicker, word, size = "clamp(4.25rem, 17.5vw, 16.5rem)"
       <Tag className="t-giant text-shu" aria-label={kicker ? `${kicker} ${word}` : word} style={{ fontSize: size }}>
         <span className="split-mask inline-block pb-[0.04em]" aria-hidden="true">
           {[...word].map((c, i) => (
-            <span key={i} className="bw-char inline-block will-change-transform">
+            <span key={i} className="bw-char inline-block">
               {c === " " ? " " : c}
             </span>
           ))}

@@ -1,4 +1,5 @@
 import Lenis from "lenis";
+import { canHover } from "./device";
 import { gsap, ScrollTrigger, prefersReduced } from "./gsap";
 
 /** One Lenis instance for the whole app, driven by GSAP's ticker. */
@@ -9,7 +10,9 @@ export function startScroll() {
   lenis = new Lenis({ autoRaf: false, lerp: 0.11 });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+  // a wheel is smoothed by Lenis, which needs true time. A finger scrolls
+  // natively, so there a slow frame may stretch a reveal instead of skipping it
+  if (canHover) gsap.ticker.lagSmoothing(0);
 }
 
 export function scrollToTarget(target: string | number | HTMLElement, immediate = false, offset = 0) {

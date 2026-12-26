@@ -1,6 +1,15 @@
 @import "./styles/fonts.css";
 @import "tailwindcss";
 
+/* hover: and group-hover: need a real cursor (some phones claim to hover) */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 /* ============================================================================
    SneakyPandas — "Unifiers" system.
    Flat 2D woodblock-poster look: one hot vermilion, warm paper, warm ink.
@@ -201,11 +210,16 @@
   transform-origin: right;
   transition: transform 0.45s var(--ease-out);
 }
-.u-line:hover::after,
 .u-line:focus-visible::after,
 .u-line[aria-current="page"]::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .u-line:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 }
 
 }
@@ -216,6 +230,20 @@
   html.has-cursor a,
   html.has-cursor button {
     cursor: none;
+  }
+}
+
+/* -- touch: same look, less work per frame ---------------------------------- */
+@media not all and (hover: hover) and (pointer: fine) {
+  /* blending re-reads the whole screen on every scrolled frame; at this
+     strength plain dark specks print the same */
+  .grain {
+    mix-blend-mode: normal;
+    will-change: transform;
+  }
+  /* the hero panda is drawn once, then only scaled and moved */
+  .hero-char {
+    will-change: transform;
   }
 }
 

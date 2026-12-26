@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { canHover } from "../lib/device";
 import { gsap, useGSAP, prefersReduced, ScrollTrigger } from "../lib/gsap";
 import { CoverPeek, type Peek } from "./CoverPeek";
 
@@ -125,7 +126,7 @@ export function Accordion({ items, className = "" }: { items: AccordionItem[]; c
       })}
     </ul>
     {/* after the list: it needs the list in place when it mounts */}
-    {covers.length > 0 && <CoverPeek list={ref} covers={covers} />}
+    {canHover && covers.length > 0 && <CoverPeek list={ref} covers={covers} />}
     </>
   );
 }

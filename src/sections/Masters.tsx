@@ -214,8 +214,8 @@ function Avatar({ p, flip, open, onToggle }: { p: Profile; flip: boolean; open: 
 
   useGSAP(
     () => {
-      const svg = ref.current?.querySelector("svg.ms-panda");
-      armor.current = svg ? armorTimeline(svg) : null;
+      const panda = ref.current?.querySelector(".ms-panda");
+      armor.current = panda ? armorTimeline(panda) : null;
     },
     { scope: ref },
   );

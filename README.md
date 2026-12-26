@@ -25,7 +25,7 @@ Founder profiles are part of the same page and deep-link as `/#nakul` and `/#sid
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS v4. GSAP (ScrollTrigger, SplitText, DrawSVG, MorphSVG, CustomEase) and Lenis drive the motion. The pandas, crests and patterns are hand-drawn inline SVG; the work and founder images are WebP.
+React 19, TypeScript, Vite, Tailwind CSS v4. GSAP (ScrollTrigger, SplitText, DrawSVG, CustomEase) and Lenis drive the motion. The pandas, crests and patterns are hand-drawn inline SVG; the work and founder images are WebP.
 
 ```bash
 npm install
